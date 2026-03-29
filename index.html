@@ -1,0 +1,2364 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小學堂 — 一升二年級銜接學習</title>
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Helvetica Neue',Arial,'PingFang TC','Microsoft JhengHei',sans-serif;background:#FFF9F0;min-height:100vh;color:#333}
+
+/* ── 彈出星星 ── */
+.star-pop{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);background:#fff;border-radius:20px;padding:24px 40px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.18);z-index:9999;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.star-pop.show{transform:translate(-50%,-50%) scale(1)}
+.star-pop .big{font-size:48px}
+.star-pop p{font-size:18px;font-weight:700;margin-top:8px;color:#f59e0b}
+
+/* ── Header ── */
+.header{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.header h1{font-size:20px;font-weight:700}
+.header p{font-size:12px;opacity:.85;margin-top:2px}
+.stars-badge{background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.5);border-radius:20px;padding:6px 14px;font-size:14px;font-weight:700;cursor:pointer;transition:background .2s}
+.stars-badge:hover{background:rgba(255,255,255,.35)}
+
+/* ── Nav ── */
+.nav{display:flex;gap:0;overflow-x:auto;background:#fff;border-bottom:1px solid #eee;padding:0 12px;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{flex-shrink:0;padding:12px 16px;border:none;background:none;font-size:13px;font-weight:500;color:#888;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;display:flex;align-items:center;gap:5px}
+.nav-btn:hover{color:#667eea}
+.nav-btn.active{color:#667eea;border-bottom-color:#667eea}
+
+/* ── Layout ── */
+.container{max-width:860px;margin:0 auto;padding:16px}
+.section{display:none}
+.section.active{display:block}
+
+/* ── Course list ── */
+.course-list{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.course-item{background:#fff;border:1.5px solid #e5e7eb;border-radius:14px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:14px;transition:all .2s}
+.course-item:hover{border-color:#667eea;box-shadow:0 2px 8px rgba(102,126,234,.15)}
+.course-item.locked{opacity:.55;cursor:not-allowed}
+.course-item.done{border-color:#10b981;background:#f0fdf4}
+.course-item .ci-icon{font-size:28px;width:44px;text-align:center}
+.course-item .ci-info{flex:1}
+.course-item .ci-info h4{font-size:15px;font-weight:600;margin-bottom:2px}
+.course-item .ci-info p{font-size:12px;color:#888}
+.course-item .ci-badge{font-size:11px;padding:3px 10px;border-radius:10px;font-weight:600}
+.badge-done{background:#d1fae5;color:#065f46}
+.badge-new{background:#ede9fe;color:#4c1d95}
+.badge-locked{background:#f3f4f6;color:#9ca3af}
+
+/* ── Lesson view ── */
+.lesson-header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.back-btn{padding:6px 12px;border:1.5px solid #e5e7eb;border-radius:10px;background:#fff;cursor:pointer;font-size:13px;color:#667eea;font-weight:500}
+.back-btn:hover{background:#f5f3ff}
+.lesson-header h2{font-size:18px;font-weight:700}
+
+/* ── Card ── */
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:18px;margin-bottom:14px}
+.card h3{font-size:15px;font-weight:600;margin-bottom:12px;color:#374151;display:flex;align-items:center;gap:6px}
+
+/* ── Buttons ── */
+.btn{padding:9px 18px;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:#667eea;color:#fff}
+.btn-primary:hover{background:#5a67d8}
+.btn-success{background:#10b981;color:#fff}
+.btn-success:hover{background:#059669}
+.btn-gray{background:#f3f4f6;color:#374151}
+.btn-gray:hover{background:#e5e7eb}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:8px}
+
+/* ── Quiz ── */
+.q-box{background:linear-gradient(135deg,#667eea15,#764ba215);border-radius:14px;padding:18px;text-align:center;margin-bottom:14px}
+.q-box .q-text{font-size:22px;font-weight:700;color:#374151;margin-bottom:4px}
+.q-box .q-sub{font-size:13px;color:#888}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quiz-opt{padding:12px;border:2px solid #e5e7eb;border-radius:12px;background:#fff;cursor:pointer;font-size:15px;font-weight:500;text-align:center;transition:all .18s}
+.quiz-opt:hover{border-color:#667eea;background:#f5f3ff}
+.quiz-opt.correct{border-color:#10b981;background:#d1fae5;color:#065f46}
+.quiz-opt.wrong{border-color:#ef4444;background:#fee2e2;color:#7f1d1d}
+.quiz-result{text-align:center;padding:20px;font-size:18px;font-weight:700}
+
+/* ── Progress ── */
+.prog-bar{height:8px;background:#e5e7eb;border-radius:4px;overflow:hidden;margin:8px 0}
+.prog-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#667eea,#764ba2);transition:width .4s ease}
+.prog-row{display:flex;justify-content:space-between;font-size:12px;color:#888;margin-top:4px}
+
+/* ── Flip cards ── */
+.flip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.flip-card{height:110px;perspective:800px;cursor:pointer}
+.flip-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .45s}
+.flip-card.flipped .flip-inner{transform:rotateY(180deg)}
+.flip-front,.flip-back{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;text-align:center}
+.flip-front{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff}
+.flip-front .fi-emoji{font-size:28px}
+.flip-front .fi-title{font-size:13px;font-weight:700;margin-top:4px}
+.flip-back{background:#fff;border:2px solid #667eea;transform:rotateY(180deg)}
+.flip-back .fb-title{font-size:12px;font-weight:700;color:#667eea;margin-bottom:4px}
+.flip-back .fb-desc{font-size:11px;color:#555;line-height:1.4}
+
+/* ── Writing canvas ── */
+.char-picker{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.char-chip{width:54px;height:54px;border:2px solid #e5e7eb;border-radius:10px;background:#fff;cursor:pointer;font-size:18px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:all .15s;line-height:1.2}
+.char-chip:hover,.char-chip.sel{border-color:#667eea;background:#f5f3ff;color:#667eea}
+.canvas-wrap{border:2px solid #e5e7eb;border-radius:12px;overflow:hidden;position:relative;background:#fafafa;margin:8px 0}
+canvas{display:block;cursor:crosshair;touch-action:none}
+.canvas-controls{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+
+/* ── Math ── */
+.math-eq{font-size:32px;font-weight:700;text-align:center;padding:16px;background:linear-gradient(135deg,#fef3c715,#fde68a15);border-radius:14px;margin:8px 0;letter-spacing:2px}
+.math-input{width:80px;font-size:24px;text-align:center;border:2px solid #e5e7eb;border-radius:10px;padding:6px;font-weight:700}
+.math-input:focus{outline:none;border-color:#667eea}
+.score-row{display:flex;gap:12px;margin-bottom:12px}
+.sc{flex:1;background:#f9fafb;border-radius:12px;padding:12px;text-align:center}
+.sc .n{font-size:24px;font-weight:700;color:#667eea}
+.sc .l{font-size:11px;color:#888;margin-top:2px}
+
+/* ── Number grid ── */
+.num-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:10px 0}
+.nc{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:11px;border:1px solid #e5e7eb;border-radius:4px;cursor:pointer;background:#f9fafb;transition:all .15s;font-weight:500}
+.nc:hover{background:#e5e7eb}
+.nc.lit{background:#fbbf24;border-color:#d97706;color:#78350f;font-weight:700}
+
+/* ── English story ── */
+.story-card{background:linear-gradient(135deg,#ecfdf5,#d1fae5);border-radius:14px;padding:16px;margin-bottom:12px}
+.story-card p{font-size:15px;line-height:1.8;color:#065f46}
+.vocab-grid{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.vocab-chip{background:#ede9fe;color:#4c1d95;border-radius:10px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.vocab-chip:hover{background:#ddd6fe}
+.audio-btn{font-size:22px;cursor:pointer;padding:4px;transition:transform .15s}
+.audio-btn:hover{transform:scale(1.2)}
+
+/* ── Parent dashboard ── */
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.dash-card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:16px;text-align:center}
+.dash-card .d-num{font-size:28px;font-weight:700;color:#667eea}
+.dash-card .d-lbl{font-size:12px;color:#888;margin-top:4px}
+.subj-prog{margin-bottom:10px}
+.subj-prog .sp-header{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.activity-list{list-style:none}
+.activity-list li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f3f4f6;font-size:13px;color:#555}
+.activity-list li:last-child{border-bottom:none}
+.activity-dot{width:8px;height:8px;border-radius:50%;background:#667eea;flex-shrink:0}
+
+/* ── Social Studies ── */
+.topic-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.topic-tab{padding:6px 14px;border:1.5px solid #e5e7eb;border-radius:20px;background:#fff;font-size:12px;cursor:pointer;transition:all .15s;font-weight:500;color:#666}
+.topic-tab.active{background:#667eea;border-color:#667eea;color:#fff}
+
+/* ── PE ── */
+.exercise-card{background:#fff;border:2px solid #e5e7eb;border-radius:14px;padding:16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all .2s}
+.exercise-card:hover{border-color:#f59e0b;background:#fffbeb}
+.exercise-card.done-ex{border-color:#10b981;background:#f0fdf4}
+.ex-icon{font-size:36px;width:50px;text-align:center}
+.ex-info h4{font-size:15px;font-weight:600;margin-bottom:3px}
+.ex-info p{font-size:12px;color:#888}
+.timer-display{font-size:48px;font-weight:700;text-align:center;color:#667eea;margin:10px 0;font-variant-numeric:tabular-nums}
+
+/* ── Sound toggle ── */
+.sound-toggle{font-size:18px;cursor:pointer;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.2);border:none;color:#fff}
+
+/* ── Lesson complete ── */
+.lesson-complete{text-align:center;padding:30px 20px}
+.lc-icon{font-size:64px;margin-bottom:12px}
+.lc-title{font-size:22px;font-weight:700;margin-bottom:6px}
+.lc-sub{font-size:14px;color:#888;margin-bottom:20px}
+
+/* ── Sentence examples ── */
+.vocab-table{width:100%;border-collapse:collapse;font-size:14px}
+.vocab-table th{background:#f5f3ff;padding:8px 10px;text-align:left;font-weight:600;color:#4c1d95;font-size:12px}
+.vocab-table td{padding:8px 10px;border-bottom:1px solid #f3f4f6}
+.vocab-table tr:last-child td{border-bottom:none}
+
+/* ── Responsive ── */
+@media(max-width:480px){
+  .quiz-opts{grid-template-columns:1fr}
+  .flip-grid{grid-template-columns:repeat(2,1fr)}
+  .dash-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- Star popup -->
+<div class="star-pop" id="starPop">
+  <div class="big">⭐</div>
+  <p id="starMsg">太棒了！+1 顆星！</p>
+</div>
+
+<!-- Header -->
+<div class="header">
+  <div>
+    <h1>🏫 小學堂</h1>
+    <p>一升二年級銜接學習</p>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <button class="sound-toggle" id="soundToggle" onclick="toggleSound()" title="音效開關">🔊</button>
+    <div class="stars-badge" onclick="showSection('parent')">⭐ <span id="starCount">0</span> 星星</div>
+  </div>
+</div>
+
+<!-- Nav -->
+<div class="nav">
+  <button class="nav-btn active" onclick="showSection('home')" id="nav-home">🏠 首頁</button>
+  <button class="nav-btn" onclick="showSection('chinese')" id="nav-chinese">📖 國語</button>
+  <button class="nav-btn" onclick="showSection('math')" id="nav-math">🔢 數學</button>
+  <button class="nav-btn" onclick="showSection('english')" id="nav-english">🌍 英文</button>
+  <button class="nav-btn" onclick="showSection('science')" id="nav-science">🌱 自然</button>
+  <button class="nav-btn" onclick="showSection('social')" id="nav-social">🗺 社會</button>
+  <button class="nav-btn" onclick="showSection('pe')" id="nav-pe">⚽ 體育</button>
+  <button class="nav-btn" onclick="showSection('parent')" id="nav-parent">👨‍👩‍👧 家長</button>
+</div>
+
+<div class="container">
+
+<!-- ══════════════════════════════════════════
+     HOME
+══════════════════════════════════════════ -->
+<div class="section active" id="sec-home">
+  <div style="text-align:center;padding:20px 0 12px">
+    <div style="font-size:52px">🎓</div>
+    <h2 style="font-size:20px;font-weight:700;margin:8px 0 4px">歡迎回來！繼續學習吧</h2>
+    <p style="font-size:13px;color:#888">每天學一點，進步看得見！</p>
+  </div>
+
+  <div class="score-row">
+    <div class="sc"><div class="n" id="home-stars">0</div><div class="l">⭐ 星星</div></div>
+    <div class="sc"><div class="n" id="home-done">0</div><div class="l">✅ 完成課</div></div>
+    <div class="sc"><div class="n" id="home-streak">0</div><div class="l">🔥 連續天</div></div>
+  </div>
+
+  <div style="font-size:15px;font-weight:600;margin-bottom:10px;color:#374151">📚 今日推薦</div>
+  <div id="home-recommend"></div>
+
+  <div style="font-size:15px;font-weight:600;margin:16px 0 10px;color:#374151">📊 學習進度</div>
+  <div id="home-progress"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     CHINESE 國語
+══════════════════════════════════════════ -->
+<div class="section" id="sec-chinese">
+  <div id="ch-list">
+    <div style="font-size:17px;font-weight:700;margin-bottom:12px;color:#374151">📖 國語課程</div>
+    <div class="course-list" id="ch-courses"></div>
+  </div>
+  <div id="ch-lesson" style="display:none"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MATH 數學
+══════════════════════════════════════════ -->
+<div class="section" id="sec-math">
+  <div id="ma-list">
+    <div style="font-size:17px;font-weight:700;margin-bottom:12px;color:#374151">🔢 數學課程</div>
+    <div class="course-list" id="ma-courses"></div>
+  </div>
+  <div id="ma-lesson" style="display:none"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ENGLISH 英文
+══════════════════════════════════════════ -->
+<div class="section" id="sec-english">
+  <div id="en-list">
+    <div style="font-size:17px;font-weight:700;margin-bottom:12px;color:#374151">🌍 英文課程</div>
+    <div class="course-list" id="en-courses"></div>
+  </div>
+  <div id="en-lesson" style="display:none"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCIENCE 自然
+══════════════════════════════════════════ -->
+<div class="section" id="sec-science">
+  <div id="sc-list">
+    <div style="font-size:17px;font-weight:700;margin-bottom:12px;color:#374151">🌱 自然課程</div>
+    <div class="course-list" id="sc-courses"></div>
+  </div>
+  <div id="sc-lesson" style="display:none"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SOCIAL 社會
+══════════════════════════════════════════ -->
+<div class="section" id="sec-social">
+  <div id="so-list">
+    <div style="font-size:17px;font-weight:700;margin-bottom:12px;color:#374151">🗺 社會課程</div>
+    <div class="course-list" id="so-courses"></div>
+  </div>
+  <div id="so-lesson" style="display:none"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PE 體育
+══════════════════════════════════════════ -->
+<div class="section" id="sec-pe">
+  <div id="pe-list">
+    <div style="font-size:17px;font-weight:700;margin-bottom:12px;color:#374151">⚽ 體育課程</div>
+    <div class="course-list" id="pe-courses"></div>
+  </div>
+  <div id="pe-lesson" style="display:none"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PARENT 家長儀表板
+══════════════════════════════════════════ -->
+<div class="section" id="sec-parent">
+  <div style="font-size:17px;font-weight:700;margin-bottom:14px;color:#374151">👨‍👩‍👧 家長學習報告</div>
+
+  <div class="dash-grid" id="dash-summary"></div>
+
+  <div class="card">
+    <h3>📊 各科進度</h3>
+    <div id="dash-subjects"></div>
+  </div>
+
+  <div class="card">
+    <h3>🕐 最近學習紀錄</h3>
+    <ul class="activity-list" id="dash-activity">
+      <li><span class="activity-dot"></span>尚無紀錄</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>💡 學習建議</h3>
+    <div id="dash-tips" style="font-size:14px;color:#555;line-height:1.8"></div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let stars = parseInt(localStorage.getItem('stars')||'0');
+let completedLessons = JSON.parse(localStorage.getItem('completed')||'[]');
+let activityLog = JSON.parse(localStorage.getItem('activity')||'[]');
+let soundOn = localStorage.getItem('sound')!=='off';
+let streak = parseInt(localStorage.getItem('streak')||'0');
+
+function save(){
+  localStorage.setItem('stars',stars);
+  localStorage.setItem('completed',JSON.stringify(completedLessons));
+  localStorage.setItem('activity',JSON.stringify(activityLog));
+  localStorage.setItem('streak',streak);
+}
+
+// ══════════════════════════════════════════
+// SOUND
+// ══════════════════════════════════════════
+const AudioCtx = window.AudioContext||window.webkitAudioContext;
+let actx;
+function getCtx(){if(!actx)actx=new AudioCtx();return actx;}
+
+function playTone(freq,dur,type='sine',gain=0.3){
+  if(!soundOn)return;
+  try{
+    const ctx=getCtx();
+    const o=ctx.createOscillator();
+    const g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);
+    o.type=type;o.frequency.setValueAtTime(freq,ctx.currentTime);
+    g.gain.setValueAtTime(gain,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+dur);
+    o.start();o.stop(ctx.currentTime+dur);
+  }catch(e){}
+}
+function playCorrect(){playTone(523,.08);setTimeout(()=>playTone(659,.08),80);setTimeout(()=>playTone(784,.2),160);}
+function playWrong(){playTone(200,.3,'sawtooth',.2);}
+function playClick(){playTone(440,.05,'sine',.15);}
+function playStar(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>playTone(f,.15),i*80));}
+function playWritingDone(){
+  // Special melody for finishing a character practice
+  const notes=[523,587,659,698,784,880,988,1047];
+  notes.forEach((f,i)=>setTimeout(()=>playTone(f,.12,'sine',.25),i*60));
+}
+function toggleSound(){
+  soundOn=!soundOn;
+  localStorage.setItem('sound',soundOn?'on':'off');
+  document.getElementById('soundToggle').textContent=soundOn?'🔊':'🔇';
+  if(soundOn)playClick();
+}
+if(!soundOn)document.getElementById('soundToggle').textContent='🔇';
+
+// ══════════════════════════════════════════
+// STARS
+// ══════════════════════════════════════════
+function addStars(n,msg){
+  stars+=n;
+  document.getElementById('starCount').textContent=stars;
+  document.getElementById('home-stars').textContent=stars;
+  save();
+  const pop=document.getElementById('starPop');
+  document.getElementById('starMsg').textContent=msg||`太棒了！+${n} 顆星！`;
+  pop.classList.add('show');
+  playStar();
+  setTimeout(()=>pop.classList.remove('show'),2000);
+}
+
+// ══════════════════════════════════════════
+// SECTION NAVIGATION
+// ══════════════════════════════════════════
+function showSection(id){
+  playClick();
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  document.getElementById('nav-'+id).classList.add('active');
+  if(id==='parent')renderDashboard();
+  if(id==='home')renderHome();
+}
+
+// ══════════════════════════════════════════
+// LESSON COMPLETE
+// ══════════════════════════════════════════
+function markDone(lessonId, starsGiven, subject){
+  if(!completedLessons.includes(lessonId)){
+    completedLessons.push(lessonId);
+    const now=new Date();
+    activityLog.unshift({time:now.toLocaleString('zh-TW'),subject,lessonId});
+    if(activityLog.length>20)activityLog.pop();
+    document.getElementById('home-done').textContent=completedLessons.length;
+    save();
+    addStars(starsGiven, `🎉 完成課程！+${starsGiven} 顆星！`);
+  }
+}
+
+// ══════════════════════════════════════════
+// COURSE DATA
+// ══════════════════════════════════════════
+const COURSES = {
+  chinese:[
+    {id:'ch1',icon:'📝',title:'第一課：家人稱謂',desc:'認識爸爸、媽媽、兄弟姊妹等稱謂',stars:3},
+    {id:'ch2',icon:'✏️',title:'第二課：生字筆順',desc:'山、水、大、小、天、日、木、火',stars:3},
+    {id:'ch3',icon:'📖',title:'第三課：詞語造句',desc:'學習用詞語造出完整的句子',stars:4},
+    {id:'ch4',icon:'🎭',title:'第四課：看圖說故事',desc:'根據圖片練習口頭表達',stars:4},
+    {id:'ch5',icon:'📚',title:'第五課：閱讀理解',desc:'讀短文回答問題',stars:5},
+    {id:'ch6',icon:'🖊',title:'第六課：標點符號',desc:'句號、逗號、問號、驚嘆號的用法',stars:4},
+    {id:'ch7',icon:'📜',title:'第七課：短詩欣賞',desc:'認識押韻，學習簡單的兒童詩',stars:4},
+    {id:'ch8',icon:'🔤',title:'第八課：形近字辨別',desc:'分辨長相相似容易混淆的字',stars:4},
+    {id:'ch9',icon:'💬',title:'第九課：對話與說話禮儀',desc:'學習正確的對話方式和說話禮貌',stars:4},
+    {id:'ch10',icon:'📝',title:'第十課：短文寫作',desc:'練習用完整句子寫一小段短文',stars:5},
+  ],
+  math:[
+    {id:'ma1',icon:'🧩',title:'第一課：加減應用題',desc:'多步驟應用、填空、逆推，卓越盃必考！',stars:4},
+    {id:'ma2',icon:'🔢',title:'第二課：數的規律與排列',desc:'找規律、推算缺漏數字與圖形規律',stars:4},
+    {id:'ma3',icon:'🎯',title:'第三課：加減計算進階',desc:'計算題、填空□、應用題三種模式',stars:4},
+    {id:'ma4',icon:'🔷',title:'第四課：圖形與空間',desc:'周長計算、圖形性質、對稱與折紙',stars:4},
+    {id:'ma5',icon:'🕐',title:'第五課：時鐘與時間計算',desc:'時刻加減、經過時間、分鐘換算',stars:4},
+    {id:'ma6',icon:'💰',title:'第六課：錢幣與生活數學',desc:'找錢、湊錢、多步驟購物計算',stars:5},
+    {id:'ma7',icon:'✖️',title:'第七課：乘法入門（2、5、10的倍數）',desc:'認識乘法的意義，熟練2、5、10乘法',stars:4},
+    {id:'ma8',icon:'📐',title:'第八課：長度與測量',desc:'公分、公尺的認識與換算，尺的使用',stars:4},
+    {id:'ma9',icon:'🧩',title:'第九課：邏輯推理與數學應用',desc:'卓越盃風格：排列組合、邏輯判斷',stars:5},
+    {id:'ma10',icon:'📊',title:'第十課：統計與圖表',desc:'讀懂長條圖、統計表，回答相關問題',stars:5},
+  ],
+  english:[
+    {id:'en1',icon:'🏪',title:'Story 1: At the Supermarket',desc:'Vocabulary: food, apple, milk, bread',stars:3},
+    {id:'en2',icon:'🏫',title:'Story 2: At School',desc:'Vocabulary: teacher, pencil, book, desk',stars:3},
+    {id:'en3',icon:'🌳',title:'Story 3: In the Park',desc:'Vocabulary: tree, flower, bird, bench',stars:3},
+    {id:'en4',icon:'🍽',title:'Story 4: Meal Time',desc:'Vocabulary: breakfast, lunch, dinner, eat',stars:4},
+    {id:'en5',icon:'🎨',title:'Story 5: My Hobbies',desc:'Vocabulary: draw, sing, dance, read',stars:4},
+    {id:'en6',icon:'🌦',title:'Story 6: Weather',desc:'Vocabulary: sunny, cloudy, rainy, windy, hot, cold',stars:3},
+    {id:'en7',icon:'🐾',title:'Story 7: My Pet',desc:'Vocabulary: pet, dog, cat, feed, play, walk',stars:3},
+    {id:'en8',icon:'🎨',title:'Story 8: Art Class',desc:'Vocabulary: paint, draw, color, brush, paper, scissors',stars:4},
+    {id:'en9',icon:'🏥',title:'Story 9: At the Doctor',desc:'Vocabulary: sick, doctor, medicine, fever, feel, better',stars:4},
+    {id:'en10',icon:'🌍',title:'Story 10: Our Earth',desc:'Vocabulary: earth, ocean, mountain, river, forest, protect',stars:4},
+  ],
+  science:[
+    {id:'sc1',icon:'🌿',title:'第一課：植物的成長',desc:'種子、根、莖、葉、花、果實',stars:3},
+    {id:'sc2',icon:'🐾',title:'第二課：動物的習性',desc:'認識常見動物的食物和生活方式',stars:3},
+    {id:'sc3',icon:'⛅',title:'第三課：天氣與季節',desc:'春夏秋冬與天氣變化',stars:4},
+    {id:'sc4',icon:'🧠',title:'第四課：我的身體',desc:'認識身體各部位與保健習慣',stars:3},
+    {id:'sc5',icon:'💧',title:'第五課：水的三態',desc:'固態、液態、氣態的變化',stars:4},
+    {id:'sc6',icon:'🧲',title:'第六課：磁鐵的秘密',desc:'認識磁力、磁極、吸引與排斥',stars:4},
+    {id:'sc7',icon:'🌙',title:'第七課：地球與月亮',desc:'地球自轉公轉、月相變化',stars:4},
+    {id:'sc8',icon:'💡',title:'第八課：光與影子',desc:'光源、影子形成、光的直線傳播',stars:4},
+    {id:'sc9',icon:'🌱',title:'第九課：土壤與環境',desc:'土壤的組成、環境保護的重要性',stars:4},
+    {id:'sc10',icon:'🔋',title:'第十課：能源與生活',desc:'太陽能、風能等再生能源的認識',stars:5},
+  ],
+  social:[
+    {id:'so1',icon:'🏠',title:'第一課：我的家庭',desc:'認識家庭成員與家庭規則',stars:3},
+    {id:'so2',icon:'🏘',title:'第二課：我的社區',desc:'認識學校、市場、公園等社區設施',stars:3},
+    {id:'so3',icon:'🇹🇼',title:'第三課：認識台灣',desc:'台灣的地理位置與特色',stars:4},
+    {id:'so4',icon:'🎎',title:'第四課：節日與習俗',desc:'春節、中秋、元宵等重要節日',stars:4},
+    {id:'so5',icon:'🤝',title:'第五課：生活禮儀',desc:'學習日常禮貌與公共場所的規則',stars:3},
+    {id:'so6',icon:'🏛',title:'第六課：政府與法律',desc:'認識總統、縣市長、法律的重要性',stars:4},
+    {id:'so7',icon:'🌐',title:'第七課：世界各地的文化',desc:'認識不同國家的風俗習慣與特色',stars:4},
+    {id:'so8',icon:'💼',title:'第八課：各種職業',desc:'認識社會上各種重要的工作與貢獻',stars:3},
+    {id:'so9',icon:'🚇',title:'第九課：交通與安全',desc:'認識各種交通工具，學習交通安全規則',stars:3},
+    {id:'so10',icon:'💰',title:'第十課：消費與理財',desc:'認識金錢的價值、學習聰明消費的觀念',stars:4},
+  ],
+  pe:[
+    {id:'pe1',icon:'🏃',title:'第一課：暖身運動',desc:'學習基本伸展與暖身動作',stars:2},
+    {id:'pe2',icon:'⚽',title:'第二課：球類運動介紹',desc:'認識足球、籃球、排球等球類',stars:2},
+    {id:'pe3',icon:'🤸',title:'第三課：體操基本動作',desc:'前滾翻、側手翻基本練習',stars:3},
+    {id:'pe4',icon:'🏊',title:'第四課：水上安全',desc:'游泳前的安全知識與自救方法',stars:3},
+    {id:'pe5',icon:'🧘',title:'第五課：健康生活習慣',desc:'規律運動、充足睡眠與均衡飲食',stars:3},
+    {id:'pe6',icon:'🧘',title:'第六課：瑜伽與靜心',desc:'學習基本瑜伽動作，練習放鬆和專注',stars:3},
+    {id:'pe7',icon:'🤝',title:'第七課：團隊合作遊戲',desc:'在遊戲中學習合作、溝通和策略',stars:3},
+    {id:'pe8',icon:'🏃',title:'第八課：田徑基礎',desc:'跑步、跳遠的基本姿勢與技巧',stars:3},
+    {id:'pe9',icon:'🥊',title:'第九課：體適能訓練',desc:'耐力、肌力、柔軟度的均衡訓練',stars:4},
+    {id:'pe10',icon:'🏆',title:'第十課：運動精神',desc:'學習公平競爭、尊重對手的運動道德',stars:4},
+  ]
+};
+
+// ══════════════════════════════════════════
+// RENDER COURSE LISTS
+// ══════════════════════════════════════════
+function renderCourseList(subj, containerId, listId, lessonId){
+  const courses=COURSES[subj];
+  const el=document.getElementById(containerId);
+  el.innerHTML='';
+  courses.forEach((c,i)=>{
+    const done=completedLessons.includes(c.id);
+    const locked=i>0&&!completedLessons.includes(courses[i-1].id);
+    const div=document.createElement('div');
+    div.className='course-item'+(done?' done':'')+(locked?' locked':'');
+    div.innerHTML=`
+      <div class="ci-icon">${c.icon}</div>
+      <div class="ci-info">
+        <h4>${c.title}</h4>
+        <p>${c.desc}</p>
+      </div>
+      <div class="ci-badge ${done?'badge-done':locked?'badge-locked':'badge-new'}">${done?'✅ 完成':locked?'🔒 鎖定':'🆕 開始'}</div>
+    `;
+    if(!locked){
+      div.onclick=()=>{playClick();openLesson(subj,c.id,listId,lessonId);};
+    }
+    el.appendChild(div);
+  });
+}
+
+function openLesson(subj, lessonId, listId, lessonContainerId){
+  document.getElementById(listId).style.display='none';
+  const container=document.getElementById(lessonContainerId);
+  container.style.display='block';
+  // render lesson content
+  const course=COURSES[subj].find(c=>c.id===lessonId);
+  container.innerHTML=`
+    <div class="lesson-header">
+      <button class="back-btn" onclick="closeLesson('${listId}','${lessonContainerId}')">← 返回</button>
+      <h2>${course.icon} ${course.title}</h2>
+    </div>
+    <div id="lesson-body"></div>
+  `;
+  renderLessonBody(subj, lessonId, course);
+}
+
+function closeLesson(listId, lessonId){
+  playClick();
+  document.getElementById(listId).style.display='block';
+  document.getElementById(lessonId).style.display='none';
+  // re-render list to update badges
+  const subj=listId.replace('-list','').replace('ch','chinese').replace('ma','math').replace('en','english').replace('sc','science').replace('so','social').replace('pe','pe');
+  const map={ch:'chinese',ma:'math',en:'english',sc:'science',so:'social',pe:'pe'};
+  const prefix=listId.split('-')[0];
+  renderCourseList(map[prefix]||prefix, prefix+'-courses', prefix+'-list', prefix+'-lesson');
+}
+
+// ══════════════════════════════════════════
+// LESSON BODIES
+// ══════════════════════════════════════════
+function renderLessonBody(subj, lessonId, course){
+  const body=document.getElementById('lesson-body');
+  if(subj==='chinese') renderChineseLesson(lessonId, body, course);
+  else if(subj==='math') renderMathLesson(lessonId, body, course);
+  else if(subj==='english') renderEnglishLesson(lessonId, body, course);
+  else if(subj==='science') renderScienceLesson(lessonId, body, course);
+  else if(subj==='social') renderSocialLesson(lessonId, body, course);
+  else if(subj==='pe') renderPELesson(lessonId, body, course);
+}
+
+// ── CHINESE lessons ──
+const CH_DATA={
+  ch1:{
+    title:'家人稱謂',
+    vocab:[
+      {word:'爸爸',zhuyin:'ㄅㄚˋ ㄅㄚ',meaning:'父親'},
+      {word:'媽媽',zhuyin:'ㄇㄚ ㄇㄚ',meaning:'母親'},
+      {word:'哥哥',zhuyin:'ㄍㄜ ㄍㄜ',meaning:'年長的兄弟'},
+      {word:'姊姊',zhuyin:'ㄐㄧㄝˇ ㄐㄧㄝ',meaning:'年長的姊妹'},
+      {word:'弟弟',zhuyin:'ㄉㄧˋ ㄉㄧ',meaning:'年幼的兄弟'},
+      {word:'妹妹',zhuyin:'ㄇㄟˋ ㄇㄟ',meaning:'年幼的姊妹'},
+      {word:'爺爺',zhuyin:'ㄧㄝˊ ㄧㄝ',meaning:'祖父'},
+      {word:'奶奶',zhuyin:'ㄋㄞˇ ㄋㄞ',meaning:'祖母'},
+    ],
+    quiz:[
+      {q:'父親怎麼稱呼？',opts:['爸爸','媽媽','哥哥','奶奶'],ans:0},
+      {q:'年長的姊妹叫什麼？',opts:['妹妹','弟弟','姊姊','媽媽'],ans:2},
+      {q:'祖父怎麼稱呼？',opts:['奶奶','爺爺','爸爸','哥哥'],ans:1},
+      {q:'年幼的兄弟叫什麼？',opts:['哥哥','弟弟','爺爺','妹妹'],ans:1},
+    ]
+  },
+  ch2:{
+    title:'生字筆順',
+    chars:[
+      {char:'山',zhuyin:'ㄕㄢ',strokes:3},
+      {char:'水',zhuyin:'ㄕㄨㄟˇ',strokes:4},
+      {char:'大',zhuyin:'ㄉㄚˋ',strokes:3},
+      {char:'小',zhuyin:'ㄒㄧㄠˇ',strokes:3},
+      {char:'天',zhuyin:'ㄊㄧㄢ',strokes:4},
+      {char:'日',zhuyin:'ㄖˋ',strokes:4},
+      {char:'木',zhuyin:'ㄇㄨˋ',strokes:4},
+      {char:'火',zhuyin:'ㄏㄨㄛˇ',strokes:4},
+    ],
+    quiz:[
+      {q:'"山"有幾畫？',opts:['2畫','3畫','4畫','5畫'],ans:1},
+      {q:'"水"字的部首是？',opts:['火部','木部','水部','土部'],ans:2},
+      {q:'下列哪個字是4畫？',opts:['山','水','天','日'],ans:2},
+      {q:'"火"字共幾畫？',opts:['3畫','4畫','5畫','6畫'],ans:1},
+    ]
+  },
+  ch3:{
+    title:'詞語造句',
+    vocab:[
+      {word:'高山',zhuyin:'ㄍㄠ ㄕㄢ',meaning:'很高的山','sentence':'遠處有一座高山。'},
+      {word:'清水',zhuyin:'ㄑㄧㄥ ㄕㄨㄟˇ',meaning:'乾淨的水','sentence':'請喝一杯清水。'},
+      {word:'大樹',zhuyin:'ㄉㄚˋ ㄕㄨˋ',meaning:'高大的樹','sentence':'公園裡有一棵大樹。'},
+      {word:'小花',zhuyin:'ㄒㄧㄠˇ ㄏㄨㄚ',meaning:'小的花朵','sentence':'花圃裡開著美麗的小花。'},
+      {word:'天空',zhuyin:'ㄊㄧㄢ ㄎㄨㄥ',meaning:'天上的空間','sentence':'今天天空是藍色的。'},
+      {word:'日出',zhuyin:'ㄖˋ ㄔㄨ',meaning:'太陽升起','sentence':'早起可以看到日出。'},
+    ],
+    quiz:[
+      {q:'「大樹」在公園裡，「大」的意思是？',opts:['很小','很高大','很美麗','很多'],ans:1},
+      {q:'「天空」的「天」代表？',opts:['地面','海洋','天上的空間','山脈'],ans:2},
+      {q:'「日出」指的是？',opts:['太陽下山','太陽升起','月亮出現','星星閃爍'],ans:1},
+      {q:'哪個詞語可以放入「請喝一杯＿＿」？',opts:['高山','大樹','清水','天空'],ans:2},
+    ]
+  },
+  ch4:{
+    title:'看圖說故事',
+    vocab:[
+      {word:'早晨',zhuyin:'ㄗㄠˇ ㄔㄣˊ',meaning:'早上的時候','sentence':'早晨，小明起床刷牙。'},
+      {word:'出發',zhuyin:'ㄔㄨ ㄈㄚ',meaning:'開始行動','sentence':'他背起書包出發去上學。'},
+      {word:'操場',zhuyin:'ㄘㄠ ㄔㄤˇ',meaning:'學校的運動場','sentence':'下課時，同學在操場玩耍。'},
+      {word:'放學',zhuyin:'ㄈㄤˋ ㄒㄩㄝˊ',meaning:'下課回家','sentence':'放學後，她回家寫作業。'},
+    ],
+    quiz:[
+      {q:'「早晨」是什麼時候？',opts:['晚上','下午','早上','中午'],ans:2},
+      {q:'「操場」在哪裡？',opts:['家裡','公園','學校','醫院'],ans:2},
+      {q:'「放學」後做什麼？',opts:['去上學','出發上課','回家寫作業','打掃教室'],ans:2},
+      {q:'「出發」的意思是？',opts:['休息','到達','開始行動','停止'],ans:2},
+    ]
+  },
+  ch5:{
+    title:'閱讀理解',
+    vocab:[
+      {word:'溪流',zhuyin:'ㄒㄧ ㄌㄧㄡˊ',meaning:'小的流水','sentence':'山裡有一條清澈的溪流。'},
+      {word:'蝴蝶',zhuyin:'ㄏㄨˊ ㄉㄧㄝˊ',meaning:'一種昆蟲','sentence':'花園裡飛來一隻蝴蝶。'},
+      {word:'春天',zhuyin:'ㄔㄨㄣ ㄊㄧㄢ',meaning:'四季之一','sentence':'春天來了，花都開了。'},
+      {word:'快樂',zhuyin:'ㄎㄨㄞˋ ㄌㄜˋ',meaning:'感到高興','sentence':'和朋友玩耍，我很快樂。'},
+    ],
+    quiz:[
+      {q:'「溪流」是什麼？',opts:['大海','小的流水','湖泊','水井'],ans:1},
+      {q:'「蝴蝶」是哪一種生物？',opts:['動物','植物','昆蟲','魚類'],ans:2},
+      {q:'春天有什麼特色？',opts:['下雪','下雨','開花','落葉'],ans:2},
+      {q:'「快樂」的意思是？',opts:['傷心','生氣','害怕','高興'],ans:3},
+    ]
+  },
+
+  ch6:{
+    title:'標點符號',
+    vocab:[
+      {word:'句號',zhuyin:'ㄐㄩˋ ㄏㄠˋ',meaning:'句子結束時用「。」',sentence:'我喜歡吃蘋果。'},
+      {word:'逗號',zhuyin:'ㄉㄡˋ ㄏㄠˋ',meaning:'句子中間停頓用「，」',sentence:'我喜歡蘋果，也喜歡香蕉。'},
+      {word:'問號',zhuyin:'ㄨㄣˋ ㄏㄠˋ',meaning:'疑問句結尾用「？」',sentence:'你今天吃飯了嗎？'},
+      {word:'驚嘆號',zhuyin:'ㄐㄧㄥ ㄊㄢˋ ㄏㄠˋ',meaning:'表示強烈情感用「！」',sentence:'太棒了！'},
+      {word:'頓號',zhuyin:'ㄉㄨㄣˋ ㄏㄠˋ',meaning:'列舉事物之間用「、」',sentence:'我買了蘋果、香蕉、橘子。'},
+      {word:'冒號',zhuyin:'ㄇㄠˋ ㄏㄠˋ',meaning:'引出說話內容前用「：」',sentence:'老師說：請大家坐好。'},
+    ],
+    quiz:[
+      {q:'句子結束時應該用什麼標點符號？',opts:['逗號，','句號。','問號？','驚嘆號！'],ans:1},
+      {q:'「你叫什麼名字___」空格應填什麼？',opts:['。','，','？','！'],ans:2},
+      {q:'列舉多樣東西時，中間用什麼？',opts:['句號','逗號','頓號、','冒號'],ans:2},
+      {q:'「哇！好漂亮！」這表達的是什麼情感？',opts:['平靜','疑問','驚喜讚嘆','悲傷'],ans:2},
+    ]
+  },
+  ch7:{
+    title:'短詩欣賞',
+    vocab:[
+      {word:'押韻',zhuyin:'ㄧㄚ ㄩㄣˋ',meaning:'句尾發音相近或相同',sentence:'小貓咪，真可愛，愛吃魚，每天來。'},
+      {word:'節奏',zhuyin:'ㄐㄧㄝˊ ㄗㄡˋ',meaning:'讀起來有規律的輕重快慢',sentence:'二二拍的詩讀起來很有節奏感。'},
+      {word:'比喻',zhuyin:'ㄅㄧˇ ㄩˋ',meaning:'用「像」來描述',sentence:'月亮像一個大圓盤。'},
+      {word:'擬人',zhuyin:'ㄋㄧˇ ㄖㄣˊ',meaning:'把東西當成人來描寫',sentence:'風兒輕輕地唱歌。'},
+    ],
+    quiz:[
+      {q:'「小雨點，跳跳跳，落在地上笑一笑」，哪裡有押韻？',opts:['小和笑','跳和笑','雨和落','點和地'],ans:1},
+      {q:'「白雲像棉花糖」，這是什麼修辭？',opts:['押韻','擬人','比喻','誇張'],ans:2},
+      {q:'「花朵在微笑」，這是什麼修辭？',opts:['比喻','擬人','押韻','對比'],ans:1},
+      {q:'詩的節奏是指什麼？',opts:['詩的長短','讀起來有規律的輕重快慢','詩的意思','詩的顏色'],ans:1},
+    ]
+  },
+  ch8:{
+    title:'形近字辨別',
+    vocab:[
+      {word:'土／士',zhuyin:'ㄊㄨˇ／ㄕˋ',meaning:'土=泥土；士=人才',sentence:'泥土很鬆軟。他是一位勇士。'},
+      {word:'己／已',zhuyin:'ㄐㄧˇ／ㄧˇ',meaning:'自己；已經',sentence:'自己的事自己做。已經寫完了。'},
+      {word:'目／日',zhuyin:'ㄇㄨˋ／ㄖˋ',meaning:'眼睛；太陽',sentence:'眼目看太陽很刺眼。今天是星期日。'},
+      {word:'人／入',zhuyin:'ㄖㄣˊ／ㄖㄨˋ',meaning:'人類；進入',sentence:'這個人走入教室。'},
+    ],
+    quiz:[
+      {q:'「泥___很鬆軟」，空格填哪個字？',opts:['士','土','工','十'],ans:1},
+      {q:'「我___經做完功課了」，空格填哪個字？',opts:['己','巳','已','以'],ans:2},
+      {q:'下列哪組是形近字（長相相似）？',opts:['山和水','大和小','土和士','天和空'],ans:2},
+      {q:'分辨形近字最好的方法是？',opts:['只看讀音','比較筆畫差異','背整本字典','不管它'],ans:1},
+    ]
+  },
+  ch9:{
+    title:'對話與說話禮儀',
+    vocab:[
+      {word:'請',zhuyin:'ㄑㄧㄥˇ',meaning:'有禮貌地請求',sentence:'請問，廁所在哪裡？'},
+      {word:'謝謝',zhuyin:'ㄒㄧㄝˋ ㄒㄧㄝ',meaning:'感謝對方的幫助',sentence:'謝謝你幫我撿鉛筆。'},
+      {word:'對不起',zhuyin:'ㄉㄨㄟˋ ㄅㄨˋ ㄑㄧˇ',meaning:'做錯事時道歉',sentence:'對不起，我不小心碰到你了。'},
+      {word:'沒關係',zhuyin:'ㄇㄟˊ ㄍㄨㄢ ㄒㄧ',meaning:'接受道歉，表示原諒',sentence:'沒關係，不用擔心。'},
+    ],
+    quiz:[
+      {q:'向人借東西前應該說什麼？',opts:['你給我！','請問我可以借一下嗎？','快給我','我要用'],ans:1},
+      {q:'不小心弄壞同學的東西，應該說什麼？',opts:['不關我的事','對不起，我賠你','是你自己放那裡的','下次小心'],ans:1},
+      {q:'別人說「謝謝」時，應該回答什麼？',opts:['沒關係','不客氣','好的','算了'],ans:1},
+      {q:'說話時眼神應該？',opts:['看地板','看天花板','看著對方','閉上眼睛'],ans:2},
+    ]
+  },
+  ch10:{
+    title:'短文寫作',
+    vocab:[
+      {word:'開頭句',zhuyin:'ㄎㄞ ㄊㄡˊ ㄐㄩˋ',meaning:'短文的第一句，介紹主題',sentence:'今天是個晴天，我和家人去公園玩。'},
+      {word:'細節描述',zhuyin:'ㄒㄧˋ ㄐㄧㄝˊ ㄇㄧㄠˊ ㄕㄨˋ',meaning:'說明發生了什麼事情',sentence:'公園裡有好多小朋友在玩溜滑梯。'},
+      {word:'結尾句',zhuyin:'ㄐㄧㄝˊ ㄨㄟˇ ㄐㄩˋ',meaning:'說出感受的最後一句',sentence:'我覺得今天玩得很開心！'},
+      {word:'過渡詞',zhuyin:'ㄍㄨㄛˋ ㄉㄨˋ ㄘˊ',meaning:'連接句子的詞',sentence:'首先、然後、最後。'},
+    ],
+    quiz:[
+      {q:'短文的「開頭句」主要作用是？',opts:['說出感受','介紹主題和場景','列舉細節','總結全文'],ans:1},
+      {q:'「首先、然後、最後」這類詞叫做？',opts:['形容詞','過渡詞','名詞','感嘆詞'],ans:1},
+      {q:'寫一篇好的短文，最重要的是？',opts:['字越多越好','句子要通順有意義','用很難的字','不用標點符號'],ans:1},
+      {q:'結尾句的作用是？',opts:['介紹主題','列舉細節','說出感受或總結','重複開頭'],ans:2},
+    ]
+  },};
+
+// ══════════════════════════════════════════
+// HANZIWRITER — 正確筆順系統
+// 使用 HanziWriter 開源套件，筆順資料完全正確
+// ══════════════════════════════════════════
+const hwWriters={}; // 儲存 HanziWriter 實例
+
+function waitForHW(cb){
+  if(window.HanziWriter){cb();}
+  else{setTimeout(()=>waitForHW(cb),100);}
+}
+
+// ── 筆順示範 + 描紅練習 ──
+function renderStrokePractice(char, zhuyin, strokes_count, containerId){
+  const el=document.getElementById(containerId);
+  if(!el)return;
+
+  // 清除舊的 writer
+  Object.keys(hwWriters).forEach(k=>{
+    if(k.startsWith(containerId)){delete hwWriters[k];}
+  });
+
+  el.innerHTML=`
+    <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+
+      <!-- 左：筆順示範 -->
+      <div style="flex:1;min-width:220px">
+        <div style="font-size:13px;font-weight:600;color:#374151;margin-bottom:8px">📽 筆順示範</div>
+        <div style="background:#f5f3ff;border-radius:12px;padding:12px;text-align:center">
+          <div id="hw-anim-${containerId}" style="display:inline-block;border:1.5px solid #c4b5fd;border-radius:8px;background:#fff;overflow:hidden"></div>
+          <div style="margin-top:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+            <button class="btn btn-primary btn-sm" onclick="hwAnimate('${containerId}')">▶ 播放筆順</button>
+            <button class="btn btn-gray btn-sm" onclick="hwReset('${containerId}')">↺ 重置</button>
+          </div>
+          <div id="hw-anim-msg-${containerId}" style="font-size:12px;color:#667eea;margin-top:6px;min-height:18px">點 ▶ 播放正確筆順示範</div>
+        </div>
+      </div>
+
+      <!-- 右：描紅練習（跟著筆順寫） -->
+      <div style="flex:1;min-width:220px">
+        <div style="font-size:13px;font-weight:600;color:#374151;margin-bottom:8px">✍️ 跟著寫 <span style="font-size:11px;color:#888;font-weight:400">（一畫一畫跟著描）</span></div>
+        <div style="background:#fff9f0;border-radius:12px;padding:12px;text-align:center">
+          <div id="hw-quiz-${containerId}" style="display:inline-block;border:1.5px solid #fed7aa;border-radius:8px;background:#fffbf5;overflow:hidden"></div>
+          <div style="margin-top:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+            <button class="btn btn-gray btn-sm" onclick="hwQuizReset('${containerId}')">↺ 重來</button>
+          </div>
+          <div id="hw-quiz-msg-${containerId}" style="font-size:12px;color:#888;margin-top:6px;min-height:18px">跟著筆順一畫一畫描「${char}」</div>
+        </div>
+      </div>
+
+    </div>
+  `;
+
+  waitForHW(()=>{
+    const SIZE=220;
+
+    // ── 示範用 writer ──
+    const animEl=document.getElementById(`hw-anim-${containerId}`);
+    if(animEl){
+      animEl.style.width=SIZE+'px';animEl.style.height=SIZE+'px';
+      try{
+        hwWriters[containerId+'_anim']=HanziWriter.create(`hw-anim-${containerId}`,char,{
+          width:SIZE,height:SIZE,padding:16,
+          strokeColor:'#4338ca',
+          radicalColor:'#667eea',
+          outlineColor:'#e5e7eb',
+          strokeAnimationSpeed:0.8,
+          delayBetweenStrokes:400,
+          showOutline:true,
+          showCharacter:false,
+        });
+      }catch(e){
+        animEl.innerHTML=`<div style="width:${SIZE}px;height:${SIZE}px;display:flex;align-items:center;justify-content:center;font-size:${SIZE*0.7}px;color:#667eea;opacity:.15">${char}</div>`;
+      }
+    }
+
+    // ── 跟著寫 writer ──
+    const quizEl=document.getElementById(`hw-quiz-${containerId}`);
+    if(quizEl){
+      quizEl.style.width=SIZE+'px';quizEl.style.height=SIZE+'px';
+      try{
+        hwWriters[containerId+'_quiz']=HanziWriter.create(`hw-quiz-${containerId}`,char,{
+          width:SIZE,height:SIZE,padding:16,
+          strokeColor:'#1e40af',
+          outlineColor:'#fcd34d',
+          drawingColor:'#1e40af',
+          drawingWidth:6,
+          showOutline:true,
+          showCharacter:false,
+        });
+        startHWQuiz(containerId, char);
+      }catch(e){
+        quizEl.innerHTML=`<div style="width:${SIZE}px;height:${SIZE}px;display:flex;align-items:center;justify-content:center;font-size:${SIZE*0.6}px;color:#f59e0b;opacity:.2">${char}</div>`;
+      }
+    }
+  });
+}
+
+function hwAnimate(cid){
+  const w=hwWriters[cid+'_anim'];
+  if(!w)return;
+  playClick();
+  const msg=document.getElementById(`hw-anim-msg-${cid}`);
+  if(msg){msg.textContent='播放中…';msg.style.color='#667eea';}
+  w.animateCharacter({
+    onComplete:()=>{
+      if(msg){msg.textContent='✅ 完成！現在去右邊跟著描';msg.style.color='#10b981';}
+      playWritingDone();
+    }
+  });
+}
+
+function hwReset(cid){
+  const w=hwWriters[cid+'_anim'];
+  if(!w)return;
+  playClick();
+  w.cancelAnimation();
+  w.hideCharacter();
+  const msg=document.getElementById(`hw-anim-msg-${cid}`);
+  if(msg){msg.textContent='點 ▶ 播放正確筆順示範';msg.style.color='#667eea';}
+}
+
+function startHWQuiz(cid, char){
+  const w=hwWriters[cid+'_quiz'];
+  if(!w)return;
+  const msg=document.getElementById(`hw-quiz-msg-${cid}`);
+  w.quiz({
+    onMistake:(strokeData)=>{
+      playWrong();
+      if(msg){msg.textContent=`第 ${strokeData.strokeNum+1} 畫畫錯了，再試一次！`;msg.style.color='#f59e0b';}
+    },
+    onCorrectStroke:(strokeData)=>{
+      playCorrect();
+      if(msg){msg.textContent=`第 ${strokeData.strokeNum+1} 畫正確！`;msg.style.color='#10b981';}
+    },
+    onComplete:(summary)=>{
+      playWritingDone();
+      playStar();
+      if(msg){msg.textContent=`🎉「${char}」寫完了！錯誤 ${summary.totalMistakes} 次`;msg.style.color='#10b981';}
+      addStars(1,`✏️「${char}」寫得好！+1 顆星`);
+      // 顯示完整字 2 秒後重啟
+      setTimeout(()=>{
+        if(msg){msg.textContent='跟著筆順一畫一畫描「'+char+'」';msg.style.color='#888';}
+        startHWQuiz(cid,char);
+      },2500);
+    }
+  });
+}
+
+function hwQuizReset(cid){
+  const w=hwWriters[cid+'_quiz'];
+  if(!w)return;
+  playClick();
+  w.cancelQuiz();
+  // 取得目前字
+  const msgEl=document.getElementById(`hw-quiz-msg-${cid}`);
+  const char=msgEl?msgEl.textContent.match(/「(.+)」/)?.[1]||'':'' ;
+  startHWQuiz(cid,char||'');
+}
+
+function clearWriteCanvas(cid){hwQuizReset(cid);}
+function submitWriting(char,cid){}
+
+function renderChineseLesson(id, body, course){
+  const d=CH_DATA[id];
+  if(!d){body.innerHTML='<div class="card"><p>課程建置中...</p></div>';return;}
+
+  // All Chinese lessons get stroke practice for their key characters
+  const lessonChars={
+    ch1:[{char:'爸',zhuyin:'ㄅㄚˋ',strokes:8},{char:'媽',zhuyin:'ㄇㄚ',strokes:13},{char:'哥',zhuyin:'ㄍㄜ',strokes:10},{char:'弟',zhuyin:'ㄉㄧˋ',strokes:7},{char:'妹',zhuyin:'ㄇㄟˋ',strokes:8}],
+    ch2:d.chars,
+    ch3:[{char:'山',zhuyin:'ㄕㄢ',strokes:3},{char:'水',zhuyin:'ㄕㄨㄟˇ',strokes:4},{char:'大',zhuyin:'ㄉㄚˋ',strokes:3},{char:'天',zhuyin:'ㄊㄧㄢ',strokes:4}],
+    ch4:[{char:'晨',zhuyin:'ㄔㄣˊ',strokes:11},{char:'發',zhuyin:'ㄈㄚ',strokes:12},{char:'學',zhuyin:'ㄒㄩㄝˊ',strokes:16},{char:'場',zhuyin:'ㄔㄤˇ',strokes:12}],
+    ch5:[{char:'流',zhuyin:'ㄌㄧㄡˊ',strokes:10},{char:'蝶',zhuyin:'ㄉㄧㄝˊ',strokes:15},{char:'春',zhuyin:'ㄔㄨㄣ',strokes:9},{char:'樂',zhuyin:'ㄌㄜˋ',strokes:15}],
+    ch6:[{char:'句',zhuyin:'ㄐㄩˋ',strokes:5},{char:'逗',zhuyin:'ㄉㄡˋ',strokes:10},{char:'問',zhuyin:'ㄨㄣˋ',strokes:11},{char:'號',zhuyin:'ㄏㄠˋ',strokes:13}],
+    ch7:[{char:'詩',zhuyin:'ㄕ',strokes:13},{char:'韻',zhuyin:'ㄩㄣˋ',strokes:19},{char:'比',zhuyin:'ㄅㄧˇ',strokes:4},{char:'喻',zhuyin:'ㄩˋ',strokes:12}],
+    ch8:[{char:'辨',zhuyin:'ㄅㄧㄢˋ',strokes:16},{char:'形',zhuyin:'ㄒㄧㄥˊ',strokes:7},{char:'近',zhuyin:'ㄐㄧㄣˋ',strokes:8},{char:'字',zhuyin:'ㄗˋ',strokes:6}],
+    ch9:[{char:'請',zhuyin:'ㄑㄧㄥˇ',strokes:15},{char:'謝',zhuyin:'ㄒㄧㄝˋ',strokes:17},{char:'對',zhuyin:'ㄉㄨㄟˋ',strokes:14},{char:'話',zhuyin:'ㄏㄨㄚˋ',strokes:13}],
+    ch10:[{char:'寫',zhuyin:'ㄒㄧㄝˇ',strokes:15},{char:'作',zhuyin:'ㄗㄨㄛˋ',strokes:7},{char:'文',zhuyin:'ㄨㄣˊ',strokes:4},{char:'章',zhuyin:'ㄓㄤ',strokes:11}],
+  };
+  const chars=lessonChars[id]||[];
+  let selCharIdx=0;
+
+  // Build HTML
+  let vocabHTML='';
+  if(d.vocab){
+    vocabHTML=`
+    <div class="card">
+      <h3>📚 詞語學習</h3>
+      <table class="vocab-table">
+        <tr><th>詞語</th><th>注音</th><th>意思</th><th>例句</th></tr>
+        ${d.vocab.map(v=>`<tr>
+          <td style="font-size:16px;font-weight:700">${v.word}</td>
+          <td style="color:#667eea;font-size:14px">${v.zhuyin}</td>
+          <td style="color:#374151;font-size:13px">${v.meaning}</td>
+          <td style="font-size:13px;color:#555">${v.sentence||''}</td>
+        </tr>`).join('')}
+      </table>
+    </div>`;
+  } else if(d.chars){
+    vocabHTML=`
+    <div class="card">
+      <h3>📋 生字一覽</h3>
+      <table class="vocab-table">
+        <tr><th>字</th><th>注音</th><th>筆畫</th><th>例句</th></tr>
+        ${d.chars.map(c=>`<tr>
+          <td style="font-size:22px;font-weight:700">${c.char}</td>
+          <td style="color:#667eea;font-size:15px">${c.zhuyin}</td>
+          <td style="color:#888">${c.strokes}畫</td>
+          <td style="color:#555">用「${c.char}」造一個句子</td>
+        </tr>`).join('')}
+      </table>
+    </div>`;
+  }
+
+  body.innerHTML=`
+    ${vocabHTML}
+    <div class="card" id="stroke-practice-card">
+      <h3>✏️ 生字練習</h3>
+      <div style="margin-bottom:10px">
+        <div style="font-size:12px;color:#888;margin-bottom:6px">選擇要練習的字：</div>
+        <div class="char-picker" id="char-picker-${id}"></div>
+      </div>
+      <div id="stroke-zone-${id}">
+        <div style="text-align:center;padding:20px;color:#aaa;font-size:14px">👆 請先選擇一個生字開始練習</div>
+      </div>
+    </div>
+    <div id="ch-quiz-${id}" style="margin-top:4px"></div>
+  `;
+
+  // Render char picker
+  const picker=document.getElementById(`char-picker-${id}`);
+  chars.forEach((c,i)=>{
+    const chip=document.createElement('div');
+    chip.className='char-chip';
+    chip.style.cssText='width:58px;height:58px;';
+    chip.innerHTML=`<span style="font-size:20px;font-weight:700">${c.char}</span><small style="display:block;font-size:10px;color:#888;margin-top:1px">${c.zhuyin}</small>`;
+    chip.onclick=()=>{
+      playClick();
+      document.querySelectorAll(`#char-picker-${id} .char-chip`).forEach(x=>x.classList.remove('sel'));
+      chip.classList.add('sel');
+      selCharIdx=i;
+      renderStrokePractice(c.char,c.zhuyin,c.strokes,`stroke-zone-${id}`);
+    };
+    picker.appendChild(chip);
+  });
+
+  renderQuizBlock(d.quiz, `ch-quiz-${id}`, id, course);
+}
+
+// ── MATH lessons（卓越盃風格，活用思考）──
+const MA_DATA={
+  ma1:{
+    title:'加減應用題',
+    intro:'用加減法解決生活中的問題，注意「多幾個」、「少幾個」、「共幾個」！',
+    quiz:[
+      {q:'小明有 36 顆糖，送給妹妹 18 顆，又收到奶奶給的 25 顆，現在共有幾顆？',opts:['43顆','53顆','63顆','73顆'],ans:0,hint:'36 - 18 + 25 = ?'},
+      {q:'一籃有 24 顆蘋果，另一籃比它多 13 顆，兩籃合共幾顆蘋果？',opts:['47顆','57顆','61顆','67顆'],ans:2,hint:'第二籃 = 24+13 = 37，合共 24+37 = ?'},
+      {q:'小花跑了 48 步，小英跑了 35 步，小花比小英多跑幾步？',opts:['11步','13步','15步','17步'],ans:1,hint:'48 - 35 = ?'},
+      {q:'停車場上午來了 27 輛車，開走 15 輛，下午又來了 32 輛，現在有幾輛？',opts:['42輛','44輛','46輛','50輛'],ans:1,hint:'27 - 15 + 32 = ?'},
+      {q:'□ + 47 = 85，□是多少？',opts:['28','38','42','48'],ans:1,hint:'□ = 85 - 47'},
+      {q:'100 - □ - 23 = 38，□是多少？',opts:['29','39','49','59'],ans:1,hint:'□ = 100 - 23 - 38'},
+    ]
+  },
+  ma2:{
+    title:'數的規律與排列',
+    intro:'找出數字的排列規律，推算缺少的數！這是卓越盃常考題型。',
+    quiz:[
+      {q:'2, 5, 8, 11, □, 17，□是多少？',opts:['12','13','14','15'],ans:2,hint:'每次加3'},
+      {q:'1, 2, 4, 7, 11, □，□是多少？',opts:['14','15','16','17'],ans:2,hint:'加1、加2、加3、加4…'},
+      {q:'50, 45, 40, □, 30, 25，□是多少？',opts:['32','33','34','35'],ans:3,hint:'每次減5'},
+      {q:'△▲△▲△▲…，第13個圖形是？',opts:['△','▲','□','○'],ans:0,hint:'奇數位是△，偶數位是▲'},
+      {q:'3 × 4 = 12，那麼 12 ÷ 4 = □，□ × 3 = 12 中的□各是多少？',opts:['3和4','4和4','3和3','4和3'],ans:0,hint:'乘除互逆'},
+      {q:'把 1 到 10 全部加起來，答案是多少？',opts:['50','55','60','45'],ans:1,hint:'可以用 (1+10)×10÷2'},
+    ]
+  },
+  ma3:{type:'add100_adv'}, // advanced interactive
+  ma4:{
+    title:'圖形與空間',
+    shapes:[
+      {name:'長方形',desc:'4個直角，對邊等長，有2組不同長度的邊',emoji:'▭'},
+      {name:'正方形',desc:'4個直角，4邊都相等，是特殊的長方形',emoji:'■'},
+      {name:'三角形',desc:'3條邊，3個角，內角和=180°',emoji:'▲'},
+      {name:'圓形',desc:'沒有角，每個點到圓心距離相等',emoji:'●'},
+      {name:'平行四邊形',desc:'對邊平行且相等，沒有直角',emoji:'▱'},
+      {name:'梯形',desc:'只有一組對邊平行',emoji:'⏢'},
+    ],
+    quiz:[
+      {q:'一個長方形的長是 18 公分，寬是 9 公分，四周的長度（周長）是多少公分？',opts:['27公分','36公分','45公分','54公分'],ans:3,hint:'周長 = (長+寬)×2 = (18+9)×2'},
+      {q:'用 4 根小棒可以排成幾個不同的四邊形？',opts:['1種','2種','3種','4種'],ans:1,hint:'正方形和長方形都是四邊形'},
+      {q:'一張紙對折再對折，打開後共有幾格？',opts:['2格','3格','4格','8格'],ans:2,hint:'每折一次格數乘2'},
+      {q:'下列哪個說法正確？',opts:['正方形不是長方形','長方形一定是正方形','正方形是特殊的長方形','三角形有4個角'],ans:2,hint:'正方形4邊相等且有4個直角'},
+      {q:'一個三角形有幾條對稱軸？（等邊三角形）',opts:['0條','1條','2條','3條'],ans:3,hint:'等邊三角形每邊都可做對稱軸'},
+    ]
+  },
+  ma5:{
+    title:'時鐘與時間',
+    intro:'認識時間的計算，包含整點、半點、分鐘計算。',
+    quiz:[
+      {q:'現在是 3:45，再過 30 分鐘是幾點幾分？',opts:['3:75','4:00','4:15','4:30'],ans:2,hint:'45+30=75分 → 進位為4:15'},
+      {q:'小明 7:20 出門，走路 25 分鐘到學校，幾點到？',opts:['7:40','7:45','7:50','8:00'],ans:1,hint:'20+25=45，所以7:45'},
+      {q:'下午 2 點到下午 5 點 30 分，共有幾分鐘？',opts:['180分','200分','210分','230分'],ans:2,hint:'3小時30分 = 180+30 = 210分'},
+      {q:'時鐘的分針從 12 轉到 6，轉了幾分鐘？',opts:['6分','15分','30分','60分'],ans:2,hint:'分針轉半圈 = 30分鐘'},
+      {q:'一天有 24 小時，一星期有幾小時？',opts:['148','156','160','168'],ans:3,hint:'24 × 7 = ?'},
+      {q:'上午 10:15 開始看電影，電影長 1 小時 45 分，幾點結束？',opts:['11:45','12:00','12:05','12:15'],ans:1,hint:'10:15 + 1:45 = 12:00'},
+    ]
+  },
+  ma6:{
+    title:'錢幣與生活數學',
+    intro:'認識新台幣，學會找錢、計算總價、比較大小。',
+    quiz:[
+      {q:'買一個 68 元的玩具，付 100 元，應找回多少元？',opts:['28元','32元','38元','42元'],ans:1,hint:'100 - 68 = ?'},
+      {q:'1枚50元 + 3枚10元 + 2枚5元 + 4枚1元，共多少元？',opts:['84元','88元','94元','98元'],ans:2,hint:'50+30+10+4 = ?'},
+      {q:'橡皮擦 5 元，鉛筆 12 元，尺 18 元，買各 2 個共需多少元？',opts:['60元','65元','70元','75元'],ans:2,hint:'(5+12+18)×2 = 35×2'},
+      {q:'小明有 3 張 10 元和 5 枚 1 元，小花有 2 張 10 元和 15 枚 1 元，誰的錢多？多多少？',opts:['一樣多','小明多5元','小花多5元','小明多10元'],ans:0,hint:'小明=35元，小花=35元'},
+      {q:'糖果一包 24 元，買 3 包有 80 元夠嗎？還剩幾元？',opts:['不夠，差3元','不夠，差2元','夠，剩8元','夠，剩5元'],ans:2,hint:'24×3=72，80-72=8'},
+      {q:'把 100 元分給 4 個小朋友，每人 23 元，剩下多少元？',opts:['7元','8元','9元','10元'],ans:1,hint:'100 - 23×4 = 100 - 92 = ?'},
+    ]
+  },
+  ma7:{
+    title:'乘法入門',
+    intro:'乘法是「重複加法」的簡便寫法。3個5等於5+5+5=15，也可以寫成5×3=15。',
+    quiz:[
+      {q:'2×6 等於多少？',opts:['10','12','14','16'],ans:1,hint:'2的6倍 = 2+2+2+2+2+2'},
+      {q:'5×4 等於多少？',opts:['15','20','25','30'],ans:1,hint:'5的4倍 = 5+5+5+5'},
+      {q:'10×7 等於多少？',opts:['60','65','70','75'],ans:2,hint:'10的7倍，個位補0'},
+      {q:'一盒有8顆糖，3盒共有幾顆？',opts:['11顆','16顆','24顆','28顆'],ans:2,hint:'8×3=?'},
+      {q:'□×5=35，□是多少？',opts:['5','6','7','8'],ans:2,hint:'幾個5加起來等於35？'},
+      {q:'2×□=16，□是多少？',opts:['6','7','8','9'],ans:2,hint:'2的幾倍等於16？'},
+    ]
+  },
+  ma8:{
+    title:'長度與測量',
+    intro:'長度的單位有公分（cm）和公尺（m）。1公尺 = 100公分。量短的東西用公分，量長的距離用公尺。',
+    quiz:[
+      {q:'1公尺等於幾公分？',opts:['10公分','50公分','100公分','1000公分'],ans:2,hint:'1m = 100cm'},
+      {q:'一張課桌大約多長？',opts:['60公分','1公尺20公分','3公尺','10公分'],ans:1,hint:'課桌大約在60~120公分之間'},
+      {q:'小明的身高125公分，換算成公尺是多少？',opts:['1公尺5公分','1公尺15公分','1公尺25公分','1公尺35公分'],ans:2,hint:'125cm = 1m + 25cm'},
+      {q:'一條繩子長2公尺，剪掉85公分，剩多少公分？',opts:['85公分','100公分','115公分','125公分'],ans:2,hint:'200 - 85 = ?'},
+      {q:'哪個最接近一個人的身高？',opts:['15公分','150公分','1500公分','15公尺'],ans:1,hint:'成人身高約150~180公分'},
+      {q:'操場一圈200公尺，跑3圈共幾公尺？',opts:['400公尺','500公尺','600公尺','700公尺'],ans:2,hint:'200×3=?'},
+    ]
+  },
+  ma9:{
+    title:'邏輯推理',
+    intro:'邏輯推理是用已知的條件，一步一步推出正確答案。這是卓越盃最愛考的題型！',
+    quiz:[
+      {q:'甲、乙、丙三人賽跑，甲比乙快，丙比甲快，誰跑最慢？',opts:['甲','乙','丙','一樣快'],ans:1,hint:'丙>甲>乙，所以乙最慢'},
+      {q:'有3種顏色的球（紅、黃、藍），每次取2個，共有幾種取法？',opts:['2種','3種','4種','6種'],ans:1,hint:'紅黃、紅藍、黃藍，共3種'},
+      {q:'1、3、6、10、□，□是多少？',opts:['13','14','15','16'],ans:2,hint:'+2、+3、+4、+5…'},
+      {q:'小明比小花多3歲，小花比小英少5歲，小英今年12歲，小明幾歲？',opts:['8歲','10歲','13歲','15歲'],ans:1,hint:'小花=12-5=7，小明=7+3=10'},
+      {q:'把1~5這5個數字填入□，使橫豎各3個數加起來都等於9，中間填幾？',opts:['1','2','3','5'],ans:3,hint:'中間的數會被用到最多次，9×2=18，1+2+3+4+5=15，多出的3就是中間'},
+
+      {q:'一個數的2倍加上3等於15，這個數是多少？',opts:['4','5','6','7'],ans:2,hint:'2×□+3=15，2×□=12，□=?'},
+    ]
+  },
+  ma10:{
+    title:'統計與圖表',
+    intro:'統計圖幫助我們清楚看出數據的多少和比較。長條圖的「高度」代表數量，記得看清楚每格代表幾個。',
+    quiz:[
+      {q:'長條圖中，小明得了28分，小花得了35分，小英得了21分，誰得最高分？',opts:['小明','小花','小英','一樣高'],ans:1,hint:'比較28、35、21，哪個最大？'},
+      {q:'上題中，小明比小英多幾分？',opts:['5分','6分','7分','8分'],ans:2,hint:'28 - 21 = ?'},
+      {q:'統計表顯示：蘋果賣出48個，香蕉賣出35個，橘子賣出27個，總共賣出幾個水果？',opts:['100個','105個','110個','115個'],ans:2,hint:'48+35+27=?'},
+      {q:'圖表中最矮的長條代表什麼？',opts:['最多','最少','平均','不確定'],ans:1,hint:'長條越短，代表數量越少'},
+      {q:'一週7天的氣溫紀錄是：22、25、28、26、24、27、23，平均氣溫是多少？（提示：總和÷7）',opts:['24°C','25°C','26°C','27°C'],ans:1,hint:'22+25+28+26+24+27+23=175，175÷7=25'},
+      {q:'如果長條圖每格代表5個，某條長條有6格高，代表幾個？',opts:['11個','25個','30個','35個'],ans:2,hint:'6×5=30'},
+    ]
+  },
+};
+
+function renderMathLesson(id, body, course){
+  const d=MA_DATA[id];
+  if(!d){body.innerHTML='<div class="card"><p>課程建置中...</p></div>';return;}
+  if(id==='ma3'){renderMath100Adv(body,id,course);return;}
+  if(id==='ma4'){
+    body.innerHTML=`
+      <div class="card">
+        <h3>🔷 圖形認識 <span style="font-size:12px;color:#888;font-weight:400">點擊翻面</span></h3>
+        <div class="flip-grid" id="shapes-grid"></div>
+      </div>
+      <div id="ma4-quiz"></div>`;
+    const g=document.getElementById('shapes-grid');
+    d.shapes.forEach(s=>{
+      const fc=document.createElement('div');fc.className='flip-card';
+      fc.innerHTML=`<div class="flip-inner"><div class="flip-front"><div class="fi-emoji">${s.emoji}</div><div class="fi-title">${s.name}</div></div><div class="flip-back"><div class="fb-title">${s.name}</div><div class="fb-desc">${s.desc}</div></div></div>`;
+      fc.onclick=()=>{playClick();fc.classList.toggle('flipped');};
+      g.appendChild(fc);
+    });
+    renderMathQuizWithHint(d.quiz,'ma4-quiz',id,course);
+    return;
+  }
+  // General lesson with intro + hint quiz
+  body.innerHTML=`
+    ${d.intro?`<div class="card" style="background:linear-gradient(135deg,#ede9fe,#faf5ff);border-color:#c4b5fd">
+      <div style="font-size:13px;color:#4c1d95;line-height:1.7">💡 ${d.intro}</div>
+    </div>`:''}
+    <div id="ma-quiz-${id}"></div>`;
+  renderMathQuizWithHint(d.quiz,`ma-quiz-${id}`,id,course);
+}
+
+// Enhanced quiz with hint support
+function renderMathQuizWithHint(questions, containerId, lessonId, course){
+  let qi=0, correct=0;
+  const total=questions.length;
+  function render(){
+    const el=document.getElementById(containerId);
+    if(!el)return;
+    if(qi>=total){
+      const pct=Math.round(correct/total*100);
+      el.innerHTML=`
+        <div class="lesson-complete">
+          <div class="lc-icon">${pct>=70?'🏆':'💪'}</div>
+          <div class="lc-title">${pct>=70?'太棒了！':'繼續加油！'}</div>
+          <div class="lc-sub">答對 ${correct}/${total} 題（${pct}%）</div>
+          ${!completedLessons.includes(lessonId)?`<button class="btn btn-primary" onclick="markDone('${lessonId}',${course.stars},'${course.title}');this.disabled=true;this.textContent='已領取 ✅'">領取 ${course.stars} 顆星 ⭐</button>`:'<div style="color:#10b981;font-weight:600">✅ 已完成此課程</div>'}
+        </div>`;
+      return;
+    }
+    const q=questions[qi];
+    el.innerHTML=`
+      <div class="card">
+        <h3>🧮 解題挑戰（${qi+1}/${total}）</h3>
+        <div class="prog-bar"><div class="prog-fill" style="width:${qi/total*100}%"></div></div>
+        <div class="prog-row"><span>進度 ${qi}/${total}</span><span>答對 ${correct}題</span></div>
+        <div class="q-box" style="text-align:left">
+          <div class="q-text" style="font-size:16px;line-height:1.7;font-weight:600">${q.q}</div>
+        </div>
+        <div class="quiz-opts">
+          ${q.opts.map((o,i)=>`<div class="quiz-opt" onclick="maAnswer(${i})">${o}</div>`).join('')}
+        </div>
+        <div style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-gray btn-sm" onclick="showHint('${(q.hint||'').replace(/'/g,"\\'")}')">💡 提示</button>
+          <div id="ma-hint-box" style="font-size:13px;color:#667eea;display:none;background:#f5f3ff;padding:6px 10px;border-radius:8px"></div>
+        </div>
+        <div id="ma-fb" style="text-align:center;font-size:15px;font-weight:600;min-height:22px;margin-top:8px"></div>
+        <div style="text-align:right;margin-top:8px">
+          <button class="btn btn-gray btn-sm" id="ma-next" style="display:none" onclick="maNext()">下一題 ➡️</button>
+        </div>
+      </div>`;
+    window.maAnswer=function(i){
+      const opts=document.querySelectorAll('.quiz-opt');
+      opts.forEach(o=>o.onclick=null);
+      const fb=document.getElementById('ma-fb');
+      if(i===q.ans){correct++;playCorrect();opts[i].classList.add('correct');fb.textContent='✅ 答對了！解題成功！';fb.style.color='#10b981';}
+      else{playWrong();opts[i].classList.add('wrong');opts[q.ans].classList.add('correct');fb.innerHTML=`❌ 正確答案是「${q.opts[q.ans]}」<br><span style="font-size:13px;color:#667eea">解法：${q.hint||''}</span>`;fb.style.color='#ef4444';}
+      document.getElementById('ma-next').style.display='inline-block';
+    };
+    window.maNext=function(){qi++;render();};
+    window.showHint=function(hint){
+      const b=document.getElementById('ma-hint-box');
+      b.textContent='提示：'+hint;b.style.display='block';playClick();
+    };
+  }
+  render();
+}
+
+// Advanced 100-challenge with word problem mode
+function renderMath100Adv(body, id, course){
+  let correct=0, total=0, mode='calc', currentQ={};
+
+  const wordProblems=[
+    {q:'小明有糖果 □ 顆，吃了 37 顆後還剩 58 顆，原來有幾顆？',gen:()=>{const b=37,c=58,a=b+c;return{q:`小明有糖果幾顆，吃了 ${b} 顆後還剩 ${c} 顆，原來有幾顆？`,ans:a,hint:'□ - ${b} = ${c}，所以 □ = ${c} + ${b}'};},ans:95},
+    {q:'',gen:()=>{const a=Math.floor(Math.random()*40)+20,b=Math.floor(Math.random()*30)+10;return{q:`停車場有 ${a} 輛車，開走 ${b} 輛後又來了 ${b-5>0?b-5:b+3} 輛，現在有幾輛？`,ans:a-b+(b-5>0?b-5:b+3),hint:'${a} - ${b} + ${b-5>0?b-5:b+3} = ?'};},ans:0},
+    {q:'',gen:()=>{const a=Math.floor(Math.random()*30)+15,b=Math.floor(Math.random()*20)+5,c=Math.floor(Math.random()*15)+3;return{q:`書架上有 ${a} 本書，借出 ${b} 本，還回 ${c} 本，現在有幾本？`,ans:a-b+c,hint:'${a} - ${b} + ${c} = ?'};},ans:0},
+  ];
+
+  body.innerHTML=`
+    <div class="card">
+      <h3>🎯 加減法進階挑戰（100以內）</h3>
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+        <button class="btn btn-primary btn-sm" id="btn-calc" onclick="setMathMode('calc')">🔢 計算題</button>
+        <button class="btn btn-gray btn-sm" id="btn-word" onclick="setMathMode('word')">📖 應用題</button>
+        <button class="btn btn-gray btn-sm" id="btn-fill" onclick="setMathMode('fill')">□ 填空題</button>
+      </div>
+      <div class="score-row">
+        <div class="sc"><div class="n" id="m100-correct">0</div><div class="l">答對</div></div>
+        <div class="sc"><div class="n" id="m100-total">0</div><div class="l">總題</div></div>
+        <div class="sc"><div class="n" id="m100-pct">0%</div><div class="l">正確率</div></div>
+      </div>
+      <div class="math-eq" id="m100-eq" style="font-size:18px;line-height:1.6">準備好了嗎？</div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0;flex-wrap:wrap">
+        <input class="math-input" id="m100-ans" type="number" placeholder="?" onkeydown="if(event.key==='Enter')checkM100()">
+        <button class="btn btn-primary" onclick="checkM100()">確認 ✓</button>
+        <button class="btn btn-gray btn-sm" onclick="showM100Hint()">💡 提示</button>
+      </div>
+      <div id="m100-hint" style="font-size:13px;color:#667eea;text-align:center;min-height:18px;margin-bottom:4px"></div>
+      <div id="m100-fb" style="text-align:center;font-size:16px;font-weight:600;min-height:24px;margin:4px 0"></div>
+      <button class="btn btn-gray btn-sm" onclick="nextM100()" style="display:block;margin:0 auto">下一題 ➡️</button>
+    </div>
+    <div id="ma3-done" style="display:none">
+      <div class="lesson-complete">
+        <div class="lc-icon">🎉</div>
+        <div class="lc-title">挑戰完成！</div>
+        <div class="lc-sub" id="ma3-score-msg"></div>
+        <button class="btn btn-primary" onclick="markDone('ma3',4,'數學');document.getElementById('ma3-done').style.display='none'">領取獎勵 ⭐</button>
+      </div>
+    </div>`;
+
+  function genCalc(){
+    const op=Math.random()>.5?'+':'-';
+    let a=Math.floor(Math.random()*85)+10;
+    let b=Math.floor(Math.random()*Math.min(a-1,50))+5;
+    if(op==='-'&&b>=a)b=a-1;
+    return{q:`${a} ${op} ${b} = ?`,ans:op==='+'?a+b:a-b,hint:'${a} ${op} ${b}'};
+  }
+  function genFill(){
+    const op=Math.random()>.5?'+':'-';
+    let a=Math.floor(Math.random()*80)+15;
+    let b=Math.floor(Math.random()*40)+8;
+    if(op==='-'&&b>=a)b=a-5;
+    const res=op==='+'?a+b:a-b;
+    const hide=Math.random()>.5?'a':'b';
+    if(hide==='a')return{q:`□ ${op} ${b} = ${res}`,ans:a,hint:'□ = ${res} ${op===\'+\' ?\'-\':\'+\'} ${b}'};
+    else return{q:`${a} ${op} □ = ${res}`,ans:b,hint:'□ = ${a} ${op===\'+\' ?\'-\':\'+\'} ${res}'};
+  }
+  function genWord(){
+    const wp=wordProblems[Math.floor(Math.random()*wordProblems.length)];
+    return wp.gen();
+  }
+
+  function nextM100(){
+    let q;
+    if(mode==='calc')q=genCalc();
+    else if(mode==='fill')q=genFill();
+    else q=genWord();
+    currentQ=q;
+    document.getElementById('m100-eq').textContent=q.q;
+    document.getElementById('m100-ans').value='';
+    document.getElementById('m100-fb').textContent='';
+    document.getElementById('m100-hint').textContent='';
+    document.getElementById('m100-ans').focus();
+  }
+  function checkM100(){
+    const val=parseInt(document.getElementById('m100-ans').value);
+    if(isNaN(val))return;
+    total++;
+    const fb=document.getElementById('m100-fb');
+    if(val===currentQ.ans){correct++;playCorrect();fb.textContent='✅ 答對了！';fb.style.color='#10b981';}
+    else{playWrong();fb.innerHTML=`❌ 正確答案是 <strong>${currentQ.ans}</strong>`;fb.style.color='#ef4444';}
+    document.getElementById('m100-correct').textContent=correct;
+    document.getElementById('m100-total').textContent=total;
+    document.getElementById('m100-pct').textContent=Math.round(correct/total*100)+'%';
+    if(total>=12){
+      document.getElementById('ma3-score-msg').textContent=`12題答對 ${correct} 題，正確率 ${Math.round(correct/total*100)}%`;
+      document.getElementById('ma3-done').style.display='block';
+    }
+  }
+  function showM100Hint(){
+    const h=document.getElementById('m100-hint');
+    h.textContent=currentQ.hint?'提示：'+currentQ.hint:'';
+    playClick();
+  }
+  function setMathMode(m){
+    mode=m;
+    document.getElementById('btn-calc').className='btn btn-sm '+(m==='calc'?'btn-primary':'btn-gray');
+    document.getElementById('btn-word').className='btn btn-sm '+(m==='word'?'btn-primary':'btn-gray');
+    document.getElementById('btn-fill').className='btn btn-sm '+(m==='fill'?'btn-primary':'btn-gray');
+    playClick();nextM100();
+  }
+  window.nextM100=nextM100;
+  window.checkM100=checkM100;
+  window.showM100Hint=showM100Hint;
+  window.setMathMode=setMathMode;
+  nextM100();
+}
+
+// ── ENGLISH lessons ──
+const EN_DATA={
+  en1:{
+    title:'At the Supermarket',
+    story:'Mei and her mom go to the supermarket. They need to buy some food. Mei puts apples, milk, and bread into the cart. The cashier says, "Hello! How are you?" Mei smiles and says, "I am fine, thank you!" Mom pays for the food. They go home and cook a yummy dinner.',
+    translation:[
+      '小美和她的媽媽去超級市場。',
+      '她們需要買一些食物。',
+      '小美把蘋果、牛奶和麵包放進購物車裡。',
+      '收銀員說：「你好！你好嗎？」',
+      '小美微笑著說：「我很好，謝謝！」',
+      '媽媽付了食物的錢。',
+      '她們回家煮了一頓美味的晚餐。',
+    ],
+    vocab:[
+      {en:'supermarket',pos:'n.',zh:'超級市場',zhuyin:'ㄔㄠ ㄐㄧˊ ㄕˋ ㄔㄤˇ',ex:'We buy food at the supermarket.'},
+      {en:'food',pos:'n.',zh:'食物',zhuyin:'ㄕˊ ㄨˋ',ex:'I like to eat healthy food.'},
+      {en:'apple',pos:'n.',zh:'蘋果',zhuyin:'ㄆㄧㄥˊ ㄍㄨㄛˇ',ex:'An apple a day keeps the doctor away.'},
+      {en:'milk',pos:'n.',zh:'牛奶',zhuyin:'ㄋㄧㄡˊ ㄋㄞˇ',ex:'I drink milk every morning.'},
+      {en:'bread',pos:'n.',zh:'麵包',zhuyin:'ㄇㄧㄢˋ ㄅㄠ',ex:'She eats bread for breakfast.'},
+      {en:'cart',pos:'n.',zh:'購物車',zhuyin:'ㄍㄡˋ ㄨˋ ㄔㄜ',ex:'Put the apples in the cart.'},
+      {en:'cashier',pos:'n.',zh:'收銀員',zhuyin:'ㄕㄡ ㄧㄣˊ ㄩㄢˊ',ex:'The cashier counts the money.'},
+      {en:'dinner',pos:'n.',zh:'晚餐',zhuyin:'ㄨㄢˇ ㄘㄢ',ex:'We cook dinner at home.'},
+    ],
+    quiz:[
+      {q:'Where do Mei and her mom go?',opts:['School','Supermarket','Park','Hospital'],ans:1},
+      {q:'What does Mei put in the cart?',opts:['Books and toys','Apples, milk and bread','Clothes','Flowers'],ans:1},
+      {q:'What does the cashier say first?',opts:['Goodbye!','Thank you!','Hello!','Sorry!'],ans:2},
+      {q:'What do they do after going home?',opts:['Sleep','Play games','Cook dinner','Watch TV'],ans:2},
+    ]
+  },
+  en2:{
+    title:'At School',
+    story:'Tom goes to school every day. His teacher is kind and helpful. Tom has a pencil, a ruler, and many books. He sits at his desk and listens carefully. During break time, he plays with his friends in the playground. He loves going to school!',
+    translation:[
+      '湯姆每天去學校。',
+      '他的老師既親切又樂於助人。',
+      '湯姆有一支鉛筆、一把尺和很多書。',
+      '他坐在書桌旁仔細聆聽。',
+      '下課時間，他和朋友在操場上玩耍。',
+      '他很喜歡去學校！',
+    ],
+    vocab:[
+      {en:'teacher',pos:'n.',zh:'老師',zhuyin:'ㄌㄠˇ ㄕ',ex:'My teacher is very kind.'},
+      {en:'kind',pos:'adj.',zh:'親切的',zhuyin:'ㄑㄧㄣ ㄑㄧㄝˋ',ex:'She is a kind person.'},
+      {en:'pencil',pos:'n.',zh:'鉛筆',zhuyin:'ㄑㄧㄢ ㄅㄧˇ',ex:'I write with a pencil.'},
+      {en:'ruler',pos:'n.',zh:'尺',zhuyin:'ㄔˇ',ex:'Use a ruler to draw a straight line.'},
+      {en:'desk',pos:'n.',zh:'書桌',zhuyin:'ㄕㄨ ㄓㄨㄛ',ex:'My books are on the desk.'},
+      {en:'listen',pos:'v.',zh:'聆聽',zhuyin:'ㄌㄧㄥˊ ㄊㄧㄥ',ex:'Listen carefully in class.'},
+      {en:'playground',pos:'n.',zh:'操場',zhuyin:'ㄘㄠ ㄔㄤˇ',ex:'We run in the playground.'},
+      {en:'break time',pos:'n.',zh:'下課時間',zhuyin:'ㄒㄧㄚˋ ㄎㄜˋ',ex:'We play during break time.'},
+    ],
+    quiz:[
+      {q:'How is Tom\'s teacher?',opts:['Strict and scary','Kind and helpful','Quiet and boring','Loud and funny'],ans:1},
+      {q:'What does Tom do at his desk?',opts:['Sleeps','Eats lunch','Listens carefully','Draws pictures'],ans:2},
+      {q:'Where does Tom play during break time?',opts:['At home','In the classroom','In the playground','In the library'],ans:2},
+      {q:'How does Tom feel about school?',opts:['He hates it','He loves it','He is scared','He is bored'],ans:1},
+    ]
+  },
+  en3:{
+    title:'In the Park',
+    story:'On Sunday, Lisa and her dad go to the park. They see many beautiful flowers and tall trees. A colorful bird sits on a branch. Lisa runs on the grass and feeds the ducks by the pond. Her dad sits on a bench and reads a book. It is a wonderful day!',
+    translation:[
+      '星期天，麗莎和她的爸爸去公園。',
+      '他們看到許多美麗的花朵和高大的樹木。',
+      '一隻色彩鮮豔的鳥兒停在樹枝上。',
+      '麗莎在草地上奔跑，還在池塘邊餵鴨子。',
+      '她的爸爸坐在長椅上讀書。',
+      '真是美好的一天！',
+    ],
+    vocab:[
+      {en:'park',pos:'n.',zh:'公園',zhuyin:'ㄍㄨㄥ ㄩㄢˊ',ex:'We walk in the park on weekends.'},
+      {en:'flower',pos:'n.',zh:'花朵',zhuyin:'ㄏㄨㄚ ㄉㄨㄛˇ',ex:'The flowers are red and yellow.'},
+      {en:'tree',pos:'n.',zh:'樹木',zhuyin:'ㄕㄨˋ ㄇㄨˋ',ex:'The tree is very tall.'},
+      {en:'bird',pos:'n.',zh:'鳥',zhuyin:'ㄋㄧㄠˇ',ex:'A bird is singing in the tree.'},
+      {en:'branch',pos:'n.',zh:'樹枝',zhuyin:'ㄕㄨˋ ㄓ',ex:'The bird sits on a branch.'},
+      {en:'grass',pos:'n.',zh:'草地',zhuyin:'ㄘㄠˇ ㄉㄧˋ',ex:'Do not walk on the grass.'},
+      {en:'duck',pos:'n.',zh:'鴨子',zhuyin:'ㄧㄚ ㄗ',ex:'The ducks swim in the pond.'},
+      {en:'bench',pos:'n.',zh:'長椅',zhuyin:'ㄔㄤˊ ㄧˇ',ex:'Grandpa sits on the bench.'},
+    ],
+    quiz:[
+      {q:'What day do Lisa and her dad go to the park?',opts:['Saturday','Sunday','Monday','Friday'],ans:1},
+      {q:'Where is the colorful bird?',opts:['On the grass','In the pond','On a bench','On a branch'],ans:3},
+      {q:'What does Lisa do by the pond?',opts:['Swims','Reads a book','Feeds the ducks','Picks flowers'],ans:2},
+      {q:'What does her dad do in the park?',opts:['Runs on the grass','Feeds ducks','Sits and reads a book','Climbs a tree'],ans:2},
+    ]
+  },
+  en4:{
+    title:'Meal Time',
+    story:'Every day, Amy has three meals. For breakfast, she eats eggs and drinks milk. For lunch, she has rice, vegetables, and soup at school. For dinner, her family sits together and eats noodles and fish. Amy always says "Thank you for the food" before eating. She is a polite girl.',
+    translation:[
+      '每天，艾咪吃三餐。',
+      '早餐時，她吃雞蛋喝牛奶。',
+      '午餐時，她在學校吃飯、蔬菜和湯。',
+      '晚餐時，全家人坐在一起吃麵條和魚。',
+      '艾咪吃飯前總是說「感謝這份食物」。',
+      '她是個有禮貌的女孩。',
+    ],
+    vocab:[
+      {en:'breakfast',pos:'n.',zh:'早餐',zhuyin:'ㄗㄠˇ ㄘㄢ',ex:'I eat breakfast at seven o\'clock.'},
+      {en:'lunch',pos:'n.',zh:'午餐',zhuyin:'ㄨˇ ㄘㄢ',ex:'We have lunch at school.'},
+      {en:'dinner',pos:'n.',zh:'晚餐',zhuyin:'ㄨㄢˇ ㄘㄢ',ex:'The family eats dinner together.'},
+      {en:'egg',pos:'n.',zh:'雞蛋',zhuyin:'ㄐㄧ ㄉㄢˋ',ex:'I like to eat boiled eggs.'},
+      {en:'rice',pos:'n.',zh:'米飯',zhuyin:'ㄇㄧˇ ㄈㄢˋ',ex:'We eat rice for lunch.'},
+      {en:'vegetables',pos:'n.',zh:'蔬菜',zhuyin:'ㄕㄨ ㄘㄞˋ',ex:'Eat more vegetables to stay healthy.'},
+      {en:'noodles',pos:'n.',zh:'麵條',zhuyin:'ㄇㄧㄢˋ ㄊㄧㄠˊ',ex:'I like to eat noodles with soup.'},
+      {en:'polite',pos:'adj.',zh:'有禮貌的',zhuyin:'ㄧㄡˇ ㄌㄧˇ ㄇㄠˋ',ex:'Always be polite to others.'},
+    ],
+    quiz:[
+      {q:'What does Amy eat for breakfast?',opts:['Rice and fish','Eggs and milk','Noodles and soup','Vegetables'],ans:1},
+      {q:'Where does Amy have lunch?',opts:['At home','At a restaurant','At school','In the park'],ans:2},
+      {q:'Who eats dinner together?',opts:['Amy and friends','Amy and classmates','The whole family','Amy alone'],ans:2},
+      {q:'What does Amy say before eating?',opts:['Hello!','I am hungry','Thank you for the food','Let\'s eat!'],ans:2},
+    ]
+  },
+  en5:{
+    title:'My Hobbies',
+    story:'Ben has many hobbies. He likes to draw pictures of animals and nature. On weekends, he sings songs with his sister. Sometimes they dance together in the living room. Ben also loves to read books about science. He says reading makes him smart. His favorite hobby is drawing because it makes him happy and calm.',
+    translation:[
+      '班有很多興趣愛好。',
+      '他喜歡畫動物和大自然的圖畫。',
+      '週末時，他和姊姊一起唱歌。',
+      '有時候他們在客廳裡一起跳舞。',
+      '班也很喜歡閱讀科學類的書籍。',
+      '他說閱讀讓他變得更聰明。',
+      '他最喜歡的興趣是畫畫，因為這讓他感到快樂和平靜。',
+    ],
+    vocab:[
+      {en:'hobby',pos:'n.',zh:'興趣、嗜好',zhuyin:'ㄒㄧㄥˋ ㄑㄩˋ',ex:'My hobby is reading books.'},
+      {en:'draw',pos:'v.',zh:'畫畫',zhuyin:'ㄏㄨㄚˋ ㄏㄨㄚ',ex:'I draw a picture every day.'},
+      {en:'nature',pos:'n.',zh:'大自然',zhuyin:'ㄉㄚˋ ㄗˋ ㄖㄢˊ',ex:'I love the beauty of nature.'},
+      {en:'sing',pos:'v.',zh:'唱歌',zhuyin:'ㄔㄤˋ ㄍㄜ',ex:'She sings a beautiful song.'},
+      {en:'dance',pos:'v.',zh:'跳舞',zhuyin:'ㄊㄧㄠˋ ㄨˇ',ex:'We dance at the party.'},
+      {en:'living room',pos:'n.',zh:'客廳',zhuyin:'ㄎㄜˋ ㄊㄧㄥ',ex:'My family watches TV in the living room.'},
+      {en:'read',pos:'v.',zh:'閱讀',zhuyin:'ㄩㄝˋ ㄉㄨˊ',ex:'I read a book before sleeping.'},
+      {en:'calm',pos:'adj.',zh:'平靜的',zhuyin:'ㄆㄧㄥˊ ㄐㄧㄥˋ',ex:'Drawing makes me feel calm.'},
+    ],
+    quiz:[
+      {q:'What does Ben like to draw?',opts:['Cars and planes','Animals and nature','People','Buildings'],ans:1},
+      {q:'Who does Ben sing with on weekends?',opts:['His brother','His friend','His sister','His teacher'],ans:2},
+      {q:'Where do Ben and his sister dance?',opts:['In the garden','In the bedroom','In the living room','At school'],ans:2},
+      {q:'Why is drawing Ben\'s favorite hobby?',opts:['It makes him tired','It makes him hungry','It makes him happy and calm','It makes him famous'],ans:2},
+    ]
+  },
+  en6:{
+    title:'Weather',
+    story:'Today is a sunny day. The sky is blue and there are no clouds. Tom wants to play outside. But in the afternoon, the weather changes. Dark clouds come and it starts to rain. Tom goes inside and watches the rain from the window. He hopes the sun will come back tomorrow.',
+    translation:[
+      '今天是個晴天。',
+      '天空是藍色的，沒有雲。',
+      '湯姆想要出去玩。',
+      '但是下午天氣變了。',
+      '烏雲來了，開始下雨。',
+      '湯姆進到屋裡，從窗戶看著下雨。',
+      '他希望明天太陽會再出來。',
+    ],
+    vocab:[
+      {en:'sunny',pos:'adj.',zh:'晴天的',zhuyin:'ㄑㄧㄥˊ ㄊㄧㄢ',ex:'It is a sunny day today.'},
+      {en:'cloudy',pos:'adj.',zh:'多雲的',zhuyin:'ㄉㄨㄛ ㄩㄣˊ',ex:'The sky looks cloudy today.'},
+      {en:'rain',pos:'v./n.',zh:'下雨',zhuyin:'ㄒㄧㄚˋ ㄩˇ',ex:'It will rain tomorrow.'},
+      {en:'weather',pos:'n.',zh:'天氣',zhuyin:'ㄊㄧㄢ ㄑㄧˋ',ex:'How is the weather today?'},
+      {en:'cloud',pos:'n.',zh:'雲',zhuyin:'ㄩㄣˊ',ex:'The clouds are dark and grey.'},
+      {en:'window',pos:'n.',zh:'窗戶',zhuyin:'ㄔㄨㄤ ㄏㄨˋ',ex:'I look outside through the window.'},
+      {en:'hope',pos:'v.',zh:'希望',zhuyin:'ㄒㄧ ㄨㄤˋ',ex:'I hope it will be sunny tomorrow.'},
+      {en:'outside',pos:'adv.',zh:'外面',zhuyin:'ㄨㄞˋ ㄇㄧㄢˋ',ex:'The children play outside.'},
+    ],
+    quiz:[
+      {q:'What is the weather like in the morning?',opts:['Rainy','Cloudy','Sunny','Windy'],ans:2},
+      {q:'When does the weather change?',opts:['In the morning','At noon','In the afternoon','At night'],ans:2},
+      {q:'What does Tom do when it rains?',opts:['Goes swimming','Plays in the rain','Watches rain from the window','Goes to sleep'],ans:2},
+      {q:'What does Tom hope for tomorrow?',opts:['More rain','Snow','The sun to come back','Cloudy weather'],ans:2},
+    ]
+  },
+  en7:{
+    title:'My Pet',
+    story:'Lucy has a pet dog named Coco. Coco is a small, brown dog with big eyes. Every morning, Lucy feeds Coco dog food and fresh water. After school, they play in the garden together. On weekends, Lucy walks Coco to the park. Coco is Lucy\'s best friend. She loves her dog very much.',
+    translation:[
+      '露西有一隻名叫可可的寵物狗。',
+      '可可是一隻棕色的小狗，有一雙大眼睛。',
+      '每天早上，露西餵可可狗糧和新鮮的水。',
+      '放學後，他們一起在花園裡玩耍。',
+      '週末，露西帶可可去公園散步。',
+      '可可是露西最好的朋友。',
+      '她非常愛她的狗。',
+    ],
+    vocab:[
+      {en:'pet',pos:'n.',zh:'寵物',zhuyin:'ㄘㄨㄥˇ ㄨˋ',ex:'I have a pet cat at home.'},
+      {en:'dog',pos:'n.',zh:'狗',zhuyin:'ㄍㄡˇ',ex:'The dog runs fast.'},
+      {en:'feed',pos:'v.',zh:'餵食',zhuyin:'ㄨㄟˋ ㄕˊ',ex:'I feed my fish every morning.'},
+      {en:'fresh',pos:'adj.',zh:'新鮮的',zhuyin:'ㄒㄧㄣ ㄒㄧㄢ',ex:'Cats like fresh water.'},
+      {en:'garden',pos:'n.',zh:'花園',zhuyin:'ㄏㄨㄚ ㄩㄢˊ',ex:'Flowers grow in the garden.'},
+      {en:'walk',pos:'v.',zh:'散步、遛狗',zhuyin:'ㄙㄢˋ ㄅㄨˋ',ex:'We walk the dog every evening.'},
+      {en:'weekend',pos:'n.',zh:'週末',zhuyin:'ㄓㄡ ㄇㄛˋ',ex:'I rest and play on weekends.'},
+      {en:'best friend',pos:'n.',zh:'最好的朋友',zhuyin:'ㄗㄨㄟˋ ㄏㄠˇ ㄆㄥˊ ㄧㄡˇ',ex:'She is my best friend.'},
+    ],
+    quiz:[
+      {q:'What is the name of Lucy\'s dog?',opts:['Lucky','Coco','Biscuit','Max'],ans:1},
+      {q:'What does Lucy feed Coco every morning?',opts:['Rice and fish','Bread and milk','Dog food and water','Vegetables'],ans:2},
+      {q:'Where do Lucy and Coco play after school?',opts:['At the park','In the garden','At school','In the living room'],ans:1},
+      {q:'How does Lucy feel about Coco?',opts:['She is scared of Coco','She loves Coco very much','She ignores Coco','She wants a new pet'],ans:1},
+    ]
+  },
+  en8:{
+    title:'Art Class',
+    story:'Today is art class. The teacher gives everyone paper, brushes, and paint. Anna decides to paint a rainbow. She uses red, orange, yellow, green, blue, and purple. She mixes the colors carefully. Then she draws clouds and a sun. At the end of class, the teacher says her painting is beautiful. Anna feels very proud.',
+    translation:[
+      '今天是美術課。',
+      '老師發給每個人紙、畫筆和顏料。',
+      '安娜決定畫一道彩虹。',
+      '她使用紅色、橙色、黃色、綠色、藍色和紫色。',
+      '她仔細地混合顏色。',
+      '然後她畫了雲和太陽。',
+      '下課時，老師說她的畫很漂亮。',
+      '安娜感到非常自豪。',
+    ],
+    vocab:[
+      {en:'art',pos:'n.',zh:'藝術、美術',zhuyin:'ㄧˋ ㄕㄨˋ',ex:'I love art class.'},
+      {en:'brush',pos:'n.',zh:'畫筆',zhuyin:'ㄏㄨㄚˋ ㄅㄧˇ',ex:'Use a small brush for details.'},
+      {en:'paint',pos:'v./n.',zh:'塗色、顏料',zhuyin:'ㄊㄨˊ ㄙㄜˋ',ex:'I paint a flower with blue paint.'},
+      {en:'rainbow',pos:'n.',zh:'彩虹',zhuyin:'ㄘㄞˇ ㄏㄨㄥˊ',ex:'A rainbow appears after rain.'},
+      {en:'color',pos:'n.',zh:'顏色',zhuyin:'ㄧㄢˊ ㄙㄜˋ',ex:'Red is my favorite color.'},
+      {en:'mix',pos:'v.',zh:'混合',zhuyin:'ㄏㄨㄣˋ ㄏㄜˊ',ex:'Mix blue and yellow to make green.'},
+      {en:'cloud',pos:'n.',zh:'雲',zhuyin:'ㄩㄣˊ',ex:'White clouds float in the sky.'},
+      {en:'proud',pos:'adj.',zh:'自豪的',zhuyin:'ㄗˋ ㄏㄠˊ',ex:'I feel proud of my work.'},
+    ],
+    quiz:[
+      {q:'What does the teacher give the students?',opts:['Scissors and glue','Paper, brushes and paint','Books and pencils','Clay and tools'],ans:1},
+      {q:'What does Anna decide to paint?',opts:['A cat','The ocean','A rainbow','A house'],ans:2},
+      {q:'What does Anna draw after mixing colors?',opts:['Stars and moon','Clouds and a sun','Trees and flowers','A river and fish'],ans:1},
+      {q:'How does Anna feel at the end?',opts:['Tired and sad','Angry','Very proud','Bored'],ans:2},
+    ]
+  },
+  en9:{
+    title:'At the Doctor',
+    story:'Sam does not feel well today. He has a fever and a sore throat. His mom takes him to see the doctor. The doctor checks his temperature and looks at his throat. "You have an infection," says the doctor. She gives Sam some medicine and tells him to rest and drink lots of water. Two days later, Sam feels much better.',
+    translation:[
+      '山姆今天感覺不舒服。',
+      '他發燒了，喉嚨也很痛。',
+      '他的媽媽帶他去看醫生。',
+      '醫生幫他量體溫，也檢查他的喉嚨。',
+      '「你受到感染了，」醫生說。',
+      '她給山姆一些藥，並告訴他要休息，多喝水。',
+      '兩天後，山姆感覺好多了。',
+    ],
+    vocab:[
+      {en:'sick',pos:'adj.',zh:'生病的',zhuyin:'ㄕㄥ ㄅㄧㄥˋ',ex:'I feel sick today.'},
+      {en:'fever',pos:'n.',zh:'發燒',zhuyin:'ㄈㄚ ㄕㄠ',ex:'He has a high fever.'},
+      {en:'throat',pos:'n.',zh:'喉嚨',zhuyin:'ㄏㄡˊ ㄌㄨㄥˊ',ex:'My throat hurts when I swallow.'},
+      {en:'doctor',pos:'n.',zh:'醫生',zhuyin:'ㄧ ㄕㄥ',ex:'The doctor checks my ears.'},
+      {en:'temperature',pos:'n.',zh:'體溫、溫度',zhuyin:'ㄊㄧˇ ㄨㄣ',ex:'The nurse takes my temperature.'},
+      {en:'medicine',pos:'n.',zh:'藥',zhuyin:'ㄧㄠˋ',ex:'Take this medicine after meals.'},
+      {en:'rest',pos:'v.',zh:'休息',zhuyin:'ㄒㄧㄡ ㄒㄧ',ex:'You need to rest when you are sick.'},
+      {en:'better',pos:'adj.',zh:'好多了',zhuyin:'ㄏㄠˇ ㄉㄨㄛ ㄌㄜ',ex:'I feel much better now.'},
+    ],
+    quiz:[
+      {q:'What is wrong with Sam?',opts:['He has a broken leg','He has a fever and sore throat','He cannot see well','He has a stomachache'],ans:1},
+      {q:'Who takes Sam to the doctor?',opts:['His dad','His teacher','His mom','His friend'],ans:2},
+      {q:'What does the doctor tell Sam to do?',opts:['Exercise and eat more','Rest and drink lots of water','Go to school tomorrow','Take a bath'],ans:1},
+      {q:'How does Sam feel two days later?',opts:['Still sick','Worse','Much better','Very tired'],ans:2},
+    ]
+  },
+  en10:{
+    title:'Our Earth',
+    story:'The Earth is our home. It has vast oceans, high mountains, long rivers, and green forests. Many animals and plants live on Earth. But today, people are cutting down forests and polluting the oceans. This makes many animals lose their homes. We must protect our Earth. We can recycle, save water, and plant trees to help our planet.',
+    translation:[
+      '地球是我們的家。',
+      '它有廣大的海洋、高聳的山脈、長長的河流和綠色的森林。',
+      '許多動物和植物生活在地球上。',
+      '但是現在，人們正在砍伐森林、污染海洋。',
+      '這使許多動物失去了牠們的家。',
+      '我們必須保護地球。',
+      '我們可以回收利用、節約用水，以及種植樹木來幫助地球。',
+    ],
+    vocab:[
+      {en:'earth',pos:'n.',zh:'地球',zhuyin:'ㄉㄧˋ ㄑㄧㄡˊ',ex:'The Earth goes around the sun.'},
+      {en:'ocean',pos:'n.',zh:'海洋',zhuyin:'ㄏㄞˇ ㄧㄤˊ',ex:'The ocean covers most of the Earth.'},
+      {en:'mountain',pos:'n.',zh:'山',zhuyin:'ㄕㄢ',ex:'I climbed a tall mountain.'},
+      {en:'forest',pos:'n.',zh:'森林',zhuyin:'ㄙㄣ ㄌㄧㄣˊ',ex:'Many animals live in the forest.'},
+      {en:'pollute',pos:'v.',zh:'污染',zhuyin:'ㄨ ㄖㄢˇ',ex:'Cars pollute the air.'},
+      {en:'protect',pos:'v.',zh:'保護',zhuyin:'ㄅㄠˇ ㄏㄨˋ',ex:'We must protect wild animals.'},
+      {en:'recycle',pos:'v.',zh:'回收再利用',zhuyin:'ㄏㄨㄟˊ ㄕㄡ',ex:'Please recycle your plastic bottles.'},
+      {en:'planet',pos:'n.',zh:'星球、行星',zhuyin:'ㄒㄧㄥ ㄑㄧㄡˊ',ex:'Earth is the only planet with life.'},
+    ],
+    quiz:[
+      {q:'What does the Earth have?',opts:['Only oceans','Only mountains','Oceans, mountains, rivers and forests','Only forests'],ans:2},
+      {q:'What are people doing that harms Earth?',opts:['Planting more trees','Recycling rubbish','Cutting forests and polluting oceans','Saving water'],ans:2},
+      {q:'What happens to animals when forests are cut down?',opts:['They find new food','They move to cities','They lose their homes','They grow bigger'],ans:2},
+      {q:'Which action helps protect the Earth?',opts:['Wasting water','Throwing rubbish anywhere','Recycling and planting trees','Cutting down more forests'],ans:2},
+    ]
+  },
+};
+
+function renderEnglishLesson(id, body, course){
+  const d=EN_DATA[id];
+  if(!d){body.innerHTML='<div class="card"><p>課程建置中...</p></div>';return;}
+
+  // 句子逐句上色顯示
+  const sentences=d.story.split(/(?<=[.!?])\s+/);
+
+  body.innerHTML=`
+    <!-- 文章閱讀 -->
+    <div class="card">
+      <h3>📖 Story: <span style="color:#667eea">${d.title}</span></h3>
+      <div style="background:linear-gradient(135deg,#ecfdf5,#f0fdf4);border-radius:12px;padding:16px;margin-bottom:12px;border:1px solid #a7f3d0">
+        ${sentences.map((s,i)=>`<p style="font-size:15px;line-height:2;color:#065f46;margin:0 0 4px;padding:4px 8px;border-radius:6px;cursor:pointer;transition:background .15s" onmouseover="this.style.background='rgba(16,185,129,0.1)'" onmouseout="this.style.background=''" onclick="readAloud('${s.replace(/'/g,"\\'")}')" title="點擊朗讀">${i+1}. ${s}</p>`).join('')}
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-gray btn-sm" onclick="readAloud(\`${d.story.replace(/`/g,'\\`')}\`)">🔊 朗讀全文</button>
+        <span style="font-size:12px;color:#888;align-self:center">點擊句子可單句朗讀</span>
+      </div>
+    </div>
+
+    <!-- 中文翻譯 -->
+    <div class="card">
+      <h3>🇹🇼 中文翻譯</h3>
+      <div style="background:#fffbf0;border-radius:12px;padding:14px;border:1px solid #fed7aa">
+        ${sentences.map((s,i)=>`<div style="display:flex;gap:10px;margin-bottom:10px;align-items:flex-start">
+          <span style="background:#667eea;color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:2px">${i+1}</span>
+          <div>
+            <div style="font-size:13px;color:#374151;font-style:italic;margin-bottom:2px">${s}</div>
+            <div style="font-size:14px;color:#92400e;font-weight:500">${d.translation[i]||''}</div>
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- 生字表 -->
+    <div class="card">
+      <h3>📝 生字表（點擊聽發音）</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:14px">
+        <tr style="background:#f5f3ff">
+          <th style="padding:8px 10px;text-align:left;font-weight:600;color:#4c1d95;border-bottom:2px solid #e5e7eb">英文</th>
+          <th style="padding:8px 10px;text-align:left;font-weight:600;color:#4c1d95;border-bottom:2px solid #e5e7eb">詞性</th>
+          <th style="padding:8px 10px;text-align:left;font-weight:600;color:#4c1d95;border-bottom:2px solid #e5e7eb">中文意思</th>
+          <th style="padding:8px 10px;text-align:left;font-weight:600;color:#4c1d95;border-bottom:2px solid #e5e7eb">例句</th>
+        </tr>
+        ${d.vocab.map(v=>`<tr style="border-bottom:1px solid #f3f4f6;cursor:pointer" onclick="speakWord('${v.en}')" onmouseover="this.style.background='#f5f3ff'" onmouseout="this.style.background=''">
+          <td style="padding:10px;font-size:16px;font-weight:700;color:#1e40af">🔊 ${v.en}</td>
+          <td style="padding:10px;font-size:12px;color:#888;font-style:italic">${v.pos||'n.'}</td>
+          <td style="padding:10px"><span style="font-size:15px;font-weight:600;color:#374151">${v.zh}</span><br><span style="font-size:12px;color:#667eea">${v.zhuyin||''}</span></td>
+          <td style="padding:10px;font-size:13px;color:#555;line-height:1.5">${v.ex||''}</td>
+        </tr>`).join('')}
+      </table>
+    </div>
+
+    <!-- 測驗 -->
+    <div id="en-quiz-${id}"></div>
+  `;
+  renderQuizBlock(d.quiz, `en-quiz-${id}`, id, course);
+}
+
+function speakWord(w){
+  if(!soundOn)return;
+  const u=new SpeechSynthesisUtterance(w);
+  u.lang='en-US';u.rate=0.8;
+  speechSynthesis.speak(u);
+}
+function readAloud(txt){
+  if(!soundOn)return;
+  const u=new SpeechSynthesisUtterance(txt);
+  u.lang='en-US';u.rate=0.85;
+  speechSynthesis.speak(u);
+}
+
+// ── SCIENCE lessons ──
+const SC_DATA={
+  sc1:{
+    topic:'植物的成長',
+    article:'<p>植物是有生命的，它們會<strong>生長、開花、結果</strong>。植物的生命從<strong>種子</strong>開始。種子需要水分、陽光和空氣才能發芽，長出嫩芽之後，慢慢長出根、莖、葉。</p> <p style="margin-top:10px"><strong>根</strong>在土壤裡，負責吸收水分和礦物質，同時讓植物穩穩站在土裡不會倒下。<strong>莖</strong>像是植物的「水管」，把根吸收的水分和養分運送到葉子和花朵。</p> <p style="margin-top:10px"><strong>葉子</strong>是植物的「廚房」！它吸收陽光，利用水分和二氧化碳進行<strong>光合作用</strong>，製造植物需要的食物。最後，<strong>花朵</strong>吸引蜜蜂來傳粉，之後就發育成<strong>果實</strong>，果實裡面藏著新的種子，讓植物的生命可以繼續延續。</p>',
+    cards:[
+      {emoji:'🌱',title:'種子',desc:'植物生命的起點。種子需要水分、陽光、空氣才能發芽。不同植物的種子大小差很多！'},
+      {emoji:'🌾',title:'根',desc:'生長在土壤裡，吸收水分和礦物質，讓植物穩固不倒。根越發達，植物越健壯。'},
+      {emoji:'🌿',title:'莖',desc:'支撐植物向上生長，裡面有導管負責運送水分和養分。樹木的莖就是樹幹。'},
+      {emoji:'🍃',title:'葉',desc:'進行光合作用，吸收陽光製造食物給植物使用。葉子通常是綠色的。'},
+      {emoji:'🌸',title:'花',desc:'顏色鮮豔吸引蜜蜂和蝴蝶來傳粉。傳粉後花才能結成果實。'},
+      {emoji:'🍎',title:'果實',desc:'由花發育而來，裡面包含種子。蘋果、西瓜、番茄都是果實。'},
+    ],
+    quiz:[
+      {q:'植物進行光合作用最需要什麼？',opts:['水和肥料','陽光、水和二氧化碳','泥土和種子','風和雨水'],ans:1},
+      {q:'根的主要功能是？',opts:['製造食物','開花傳粉','吸收水分和固定植物','讓植物變綠'],ans:2},
+      {q:'果實是由哪個部位發育而來？',opts:['葉子','莖','根','花'],ans:3},
+      {q:'葉子為什麼通常是綠色的？',opts:['因為加了顏料','含有葉綠素幫助光合作用','被陽光曬黑','天生就是綠的'],ans:1},
+    ]
+  },
+  sc2:{
+    topic:'動物的習性',
+    article:'<p>地球上的動物種類非常多，我們可以根據牠們的<strong>食性</strong>來分類：吃肉的叫<strong>肉食動物</strong>，吃植物的叫<strong>草食動物</strong>，什麼都吃的叫<strong>雜食動物</strong>。</p> <p style="margin-top:10px">動物也可以依照<strong>生活環境</strong>來分類。<strong>水生動物</strong>（如魚、蝦）用鰓呼吸，住在水裡；<strong>陸生動物</strong>（如狗、貓）用肺呼吸，住在陸地；<strong>兩棲動物</strong>（如青蛙）水中、陸地都能生活。</p> <p style="margin-top:10px"><strong>昆蟲</strong>是動物界最大的家族，有6條腿、2對翅膀和3個體節。蝴蝶、蜜蜂、螞蟻都是昆蟲。鳥類有羽毛和翅膀，大多數會飛翔，並且是用<strong>卵</strong>來繁殖後代的。</p>',
+    cards:[
+      {emoji:'🦁',title:'肉食動物',desc:'以其他動物為食，牙齒尖銳，爪子有力。如：獅子、老虎、鷹、狼。'},
+      {emoji:'🐘',title:'草食動物',desc:'以植物為食，牙齒寬大適合磨碎植物。如：大象、牛、兔子、馬。'},
+      {emoji:'🐻',title:'雜食動物',desc:'植物和動物都吃，適應能力強。如：熊、豬、雞、人類。'},
+      {emoji:'🐟',title:'水生動物',desc:'生活在水中，大多用鰓呼吸，身體有鱗片或光滑的皮膚。如：魚、蝦、螃蟹。'},
+      {emoji:'🐦',title:'鳥類',desc:'有羽毛、翅膀和堅硬的鳥喙，大多會飛，用卵繁殖。如：麻雀、老鷹、企鵝。'},
+      {emoji:'🐛',title:'昆蟲',desc:'有6條腿、3個體節（頭、胸、腹），大多有翅膀。如：蝴蝶、蜜蜂、螞蟻、蟑螂。'},
+    ],
+    quiz:[
+      {q:'蜜蜂屬於哪一類動物？',opts:['鳥類','魚類','昆蟲','爬蟲類'],ans:2},
+      {q:'昆蟲有幾條腿？',opts:['4條','6條','8條','10條'],ans:1},
+      {q:'青蛙屬於哪種動物？',opts:['水生動物','陸生動物','兩棲動物','昆蟲'],ans:2},
+      {q:'下列哪個是草食動物？',opts:['獅子','老虎','兔子','鷹'],ans:2},
+    ]
+  },
+  sc3:{
+    topic:'天氣與四季',
+    article:'<p>台灣一年有<strong>四個季節</strong>：春、夏、秋、冬，每個季節的氣溫和天氣都不一樣。</p> <p style="margin-top:10px"><strong>春天</strong>（3～5月）天氣溫暖，花朵盛開，春雨綿綿。<strong>夏天</strong>（6～8月）天氣最炎熱，常有颱風和大雷雨，適合游泳戲水。<strong>秋天</strong>（9～11月）天氣涼爽，是豐收的季節，樹葉開始轉黃轉紅。<strong>冬天</strong>（12～2月）天氣最寒冷，台灣北部偶爾會下雪，動物準備冬眠。</p> <p style="margin-top:10px">天氣是由<strong>溫度、濕度、風力、降水</strong>等因素決定的。氣象局的叔叔阿姨利用衛星和氣象儀器來預測天氣，讓我們知道明天要不要帶雨傘！</p>',
+    cards:[
+      {emoji:'🌸',title:'春天',desc:'3～5月，天氣溫暖多雨，花朵盛開，動物從冬眠中醒來，農民開始播種。'},
+      {emoji:'☀️',title:'夏天',desc:'6～8月，氣溫最高，颱風和雷雨頻繁。台灣夏天可能超過35°C，要注意防曬！'},
+      {emoji:'🍂',title:'秋天',desc:'9～11月，天氣涼爽舒適，是豐收的季節。樹葉轉為黃色、橙色和紅色。'},
+      {emoji:'❄️',title:'冬天',desc:'12～2月，氣溫最低，台灣北部山區偶爾下雪。候鳥從北方飛來台灣過冬。'},
+      {emoji:'🌀',title:'颱風',desc:'夏秋季常見，是強烈的熱帶氣旋。颱風帶來大風、暴雨，可能造成災害。'},
+      {emoji:'🌈',title:'彩虹',desc:'雨後陽光照射水滴，光線折射形成七種顏色：紅橙黃綠藍靛紫。'},
+    ],
+    quiz:[
+      {q:'颱風最常發生在哪個季節？',opts:['春天','夏秋季','冬天','整年都有'],ans:1},
+      {q:'秋天最明顯的自然現象是？',opts:['花朵盛開','颱風頻繁','樹葉轉黃掉落','大量降雪'],ans:2},
+      {q:'彩虹通常在什麼時候出現？',opts:['下雨前','雨後陽光照射時','冬天早晨','颱風來臨時'],ans:1},
+      {q:'台灣夏天氣溫最高可能超過幾度？',opts:['25°C','30°C','35°C','40°C'],ans:2},
+    ]
+  },
+  sc4:{
+    topic:'我的身體',
+    article:'<p>我們的身體是一部神奇的機器！每個部位都有重要的功能，互相配合讓我們健康生活。</p> <p style="margin-top:10px"><strong>大腦</strong>是身體的指揮中心，控制我們的思考、感覺和動作。<strong>心臟</strong>是身體的「幫浦」，不停地跳動把血液輸送到全身每個角落。<strong>肺</strong>負責呼吸，吸入氧氣並呼出二氧化碳。</p> <p style="margin-top:10px"><strong>骨骼</strong>支撐身體的形狀，保護內臟器官，全身共有206塊骨頭。<strong>肌肉</strong>讓我們能夠移動，人體有超過600條肌肉！</p> <p style="margin-top:10px">要讓身體保持健康，我們要：每天刷牙、多喝水、均衡飲食、充足睡眠，以及規律運動。愛護自己的身體，才能快樂成長！</p>',
+    cards:[
+      {emoji:'🧠',title:'大腦',desc:'身體的指揮中心，控制思考、記憶、感覺和所有動作。重量約1.4公斤，有1000億個神經細胞！'},
+      {emoji:'❤️',title:'心臟',desc:'身體的「幫浦」，負責把血液輸送到全身。每分鐘跳動60～100次，一天跳超過10萬次！'},
+      {emoji:'🫁',title:'肺',desc:'負責呼吸，吸入空氣中的氧氣，呼出二氧化碳。人有兩個肺，左肺稍小，右肺稍大。'},
+      {emoji:'🦷',title:'牙齒',desc:'幫助咀嚼食物，讓胃更容易消化。乳牙共20顆，恆牙共32顆，要每天刷牙保護！'},
+      {emoji:'💪',title:'骨骼與肌肉',desc:'骨骼支撐身體（206塊），肌肉讓身體能移動（超過600條）。運動可以讓骨骼和肌肉更強健。'},
+      {emoji:'👁',title:'感覺器官',desc:'眼睛看、耳朵聽、鼻子聞、舌頭嚐、皮膚觸摸，五種感官幫助我們感受世界。'},
+    ],
+    quiz:[
+      {q:'心臟的主要功能是？',opts:['思考','呼吸','把血液輸送全身','消化食物'],ans:2},
+      {q:'人體全身共有幾塊骨頭？',opts:['106塊','206塊','306塊','406塊'],ans:1},
+      {q:'呼吸時，肺吸入什麼氣體？',opts:['二氧化碳','氮氣','氧氣','水蒸氣'],ans:2},
+      {q:'下列哪個習慣有助於保持健康？',opts:['每天睡4小時','只吃喜歡的食物','均衡飲食和規律運動','整天看手機'],ans:2},
+    ]
+  },
+  sc5:{
+    topic:'水的三態變化',
+    article:'<p>水是生命不可缺少的物質！水有三種形態，稱為<strong>水的三態</strong>：固態（冰）、液態（水）、氣態（水蒸氣）。</p> <p style="margin-top:10px">當溫度降到<strong>0°C以下</strong>，水就結冰變成<strong>固態（冰）</strong>，有固定的形狀。當溫度回升到0°C以上，冰就<strong>融化</strong>成液態的水。</p> <p style="margin-top:10px">把水加熱到<strong>100°C</strong>，水就<strong>沸騰蒸發</strong>成看不見的<strong>水蒸氣</strong>（氣態）。反過來，水蒸氣遇到冷的表面就會<strong>凝結</strong>成小水滴，就像冰箱拿出來的飲料罐外面會有水珠。</p> <p style="margin-top:10px">大自然中有一個美妙的<strong>水循環</strong>：水蒸氣上升形成雲，雲中的水滴凝聚成雨降下，雨水流入河流、湖泊，然後再蒸發成水蒸氣……如此不斷循環！</p>',
+    cards:[
+      {emoji:'🧊',title:'固態（冰）',desc:'水在0°C以下結冰，形狀固定，體積比液態水稍大。冰山、雪花、冰淇淋都是固態的水。'},
+      {emoji:'💧',title:'液態（水）',desc:'常溫下水是液體，可以流動，形狀隨容器改變。河流、海洋、飲用水都是液態。'},
+      {emoji:'💨',title:'氣態（水蒸氣）',desc:'水在100°C時沸騰變成水蒸氣，無色無味，肉眼看不見。煮飯時的「白煙」其實是水蒸氣遇冷凝結的小水珠。'},
+      {emoji:'🌡',title:'溫度決定狀態',desc:'0°C以下→固態，0°C～100°C→液態，100°C以上→氣態。加熱使水蒸發，降溫使水蒸氣凝結。'},
+      {emoji:'🌧',title:'水循環',desc:'蒸發→水蒸氣→形成雲→降雨→流入河海→再蒸發，不斷循環，維持地球水的平衡。'},
+      {emoji:'🏠',title:'生活應用',desc:'冰箱製冰（液→固）、晾衣服乾（液→氣）、煮水時蓋子上有水珠（氣→液），都是水的三態變化！'},
+    ],
+    quiz:[
+      {q:'水在幾度C以下結冰？',opts:['5°C','0°C','-5°C','-10°C'],ans:1},
+      {q:'水加熱到幾度C會沸騰蒸發？',opts:['50°C','80°C','100°C','120°C'],ans:2},
+      {q:'水蒸氣遇冷會變成什麼？',opts:['冰','水','空氣','雲'],ans:1},
+      {q:'水循環的正確順序是？',opts:['下雨→蒸發→雲→下雨','蒸發→雲→下雨→蒸發','雲→蒸發→下雨→雲','蒸發→下雨→雲→蒸發'],ans:1},
+    ]
+  },
+  sc6:{
+    topic:'磁鐵的秘密',
+    article:'<p>磁鐵能夠吸引<strong>含鐵的物品</strong>，例如鐵釘、迴紋針、鐵製剪刀。但是木頭、塑膠、紙張等不含鐵的東西，磁鐵就吸不住。</p><p style="margin-top:10px">每個磁鐵都有兩個<strong>磁極</strong>：N極（北極）和S極（南極）。<strong>同極相斥，異極相吸</strong>——N對N會互相推開，N對S會互相吸引，就像謎一樣神奇！</p><p style="margin-top:10px">指南針裡面有一個小磁鐵，N極永遠指向地球的北方，這就是為什麼指南針可以幫助我們找方向。</p>',
+    cards:[
+      {emoji:'🧲',title:'磁力',desc:'磁鐵能吸引含鐵的物品。磁力可以穿透紙張和水，隔著一段距離也能作用。'},
+      {emoji:'🔴',title:'磁極',desc:'每個磁鐵有N極和S極兩個磁極。磁力最強的地方在兩端的磁極。'},
+      {emoji:'↔️',title:'同極相斥',desc:'N極對N極、S極對S極，會互相推開。試試把兩個磁鐵的同極靠近，感受排斥力！'},
+      {emoji:'🤝',title:'異極相吸',desc:'N極對S極會互相吸引。磁鐵之間的吸引力讓許多工具得以運作。'},
+      {emoji:'🧭',title:'指南針',desc:'指南針利用磁鐵原理，N極永遠指向地球北方，幫助人們辨別方向。'},
+      {emoji:'🔩',title:'能被吸住的物品',desc:'鐵、鎳、鈷等金屬可被磁鐵吸引。銅、鋁、木頭、塑膠不能被吸引。'},
+    ],
+    quiz:[
+      {q:'磁鐵能吸引哪種物品？',opts:['木頭','塑膠','含鐵的金屬','紙張'],ans:2},
+      {q:'N極和S極靠近會怎樣？',opts:['互相排斥','互相吸引','沒有反應','融化在一起'],ans:1},
+      {q:'指南針的N極永遠指向哪個方向？',opts:['南方','東方','北方','西方'],ans:2},
+      {q:'下列哪個物品能被磁鐵吸住？',opts:['橡皮擦','鐵釘','塑膠尺','木頭筷子'],ans:1},
+    ]
+  },
+  sc7:{
+    topic:'地球與月亮',
+    article:'<p>我們住在<strong>地球</strong>上，地球是太陽系八大行星之一。地球每24小時<strong>自轉</strong>一圈，所以有白天和黑夜；地球每365天繞太陽<strong>公轉</strong>一圈，所以有四季變化。</p><p style="margin-top:10px"><strong>月亮</strong>是地球的天然衛星，它繞地球公轉一圈大約需要<strong>29.5天</strong>（約一個月）。月亮本身不發光，我們看到的月光是<strong>太陽光的反射</strong>。</p><p style="margin-top:10px">月亮的形狀每天看起來都不一樣，這叫做<strong>月相變化</strong>：新月→眉月→上弦月→滿月→下弦月→殘月→新月，週而復始。</p>',
+    cards:[
+      {emoji:'🌍',title:'地球自轉',desc:'地球每24小時自轉一圈，形成白天和黑夜。面向太陽的半球是白天，背向的是黑夜。'},
+      {emoji:'🔄',title:'地球公轉',desc:'地球繞太陽公轉一圈需要365天（一年），公轉加上地軸傾斜，造成四季變化。'},
+      {emoji:'🌙',title:'月亮',desc:'月亮是地球的天然衛星，直徑約地球的1/4，本身不會發光，是反射太陽光。'},
+      {emoji:'🌕',title:'月相變化',desc:'月亮繞地球公轉，我們看到的月亮形狀不斷變化：新月→上弦月→滿月→下弦月→新月。'},
+      {emoji:'☀️',title:'太陽',desc:'太陽是太陽系的中心恆星，給地球提供光和熱。太陽直徑是地球的109倍！'},
+      {emoji:'⭐',title:'星星',desc:'晚上看到的星星大多是遙遠的太陽。距離我們最近的星星（除太陽外）是半人馬座比鄰星。'},
+    ],
+    quiz:[
+      {q:'地球自轉一圈需要多少時間？',opts:['12小時','24小時','30天','365天'],ans:1},
+      {q:'地球繞太陽公轉一圈需要多少時間？',opts:['30天','90天','180天','365天'],ans:3},
+      {q:'月亮為什麼會發光？',opts:['月亮自己發光','月亮反射太陽光','月亮反射地球光','月亮裡有火'],ans:1},
+      {q:'滿月之後，月亮的形狀會怎麼變化？',opts:['繼續變圓','開始變小','保持不變','變成新月'],ans:1},
+    ]
+  },
+  sc8:{
+    topic:'光與影子',
+    article:'<p>光是一種能量，太陽是最大的<strong>自然光源</strong>，電燈、蠟燭是<strong>人造光源</strong>。光在空氣中是<strong>直線傳播</strong>的，所以被物體擋住就會形成<strong>影子</strong>。</p><p style="margin-top:10px">影子的<strong>大小和方向</strong>會隨著光源的位置改變。光源離物體越近，影子越大；光源越遠，影子越小。早晨和傍晚太陽低，影子長；中午太陽高，影子短。</p><p style="margin-top:10px">有些物體能讓光通過，叫做<strong>透明體</strong>（如玻璃）；不能讓光通過的叫<strong>不透明體</strong>（如木頭）；能讓部分光通過的叫<strong>半透明體</strong>（如薄紙）。</p>',
+    cards:[
+      {emoji:'☀️',title:'光源',desc:'能夠自己發光的物體叫光源。太陽、電燈泡、蠟燭、螢火蟲都是光源。'},
+      {emoji:'➡️',title:'光直線傳播',desc:'光在均勻介質中沿直線傳播。這就是為什麼影子的邊緣很清晰。'},
+      {emoji:'👤',title:'影子形成',desc:'不透明物體擋住光線就會形成影子。影子永遠在光源的另一側。'},
+      {emoji:'📏',title:'影子大小',desc:'光源近→影子大；光源遠→影子小。早晚影子長，中午影子短。'},
+      {emoji:'🪟',title:'透明與不透明',desc:'透明體（玻璃）可讓光通過；不透明體（木頭）擋住光；半透明體（薄紙）讓部分光通過。'},
+      {emoji:'🌈',title:'光的顏色',desc:'白光可以被三稜鏡分解成七種顏色：紅橙黃綠藍靛紫，這就是彩虹的原理。'},
+    ],
+    quiz:[
+      {q:'下列哪個是光源？',opts:['鏡子','月亮','電燈泡','白紙'],ans:2},
+      {q:'中午的影子和早晨的影子比較，哪個比較短？',opts:['中午','早晨','一樣長','無法比較'],ans:0},
+      {q:'光在空氣中如何傳播？',opts:['曲線','Z字形','直線','螺旋形'],ans:2},
+      {q:'玻璃是什麼類型的物體？',opts:['不透明體','半透明體','透明體','反光體'],ans:2},
+    ]
+  },
+  sc9:{
+    topic:'土壤與環境保護',
+    article:'<p><strong>土壤</strong>是地球表面的一層混合物，由<strong>礦物質、腐植質（腐爛的動植物）、水分和空氣</strong>組成。土壤是植物生長的基礎，也是許多動物的家。</p><p style="margin-top:10px">不同的土壤適合種不同的植物。鬆軟肥沃的土壤適合農作物生長；沙質土排水快；黏土保水力強但不透氣。農民會施肥讓土壤更肥沃，讓作物長得更好。</p><p style="margin-top:10px">但是，<strong>環境污染</strong>正在破壞我們的土壤、空氣和水。垃圾掩埋、農藥殘留都會污染土壤。我們要做到：<strong>減少垃圾（Reduce）、重複使用（Reuse）、回收再利用（Recycle）</strong>，保護我們賴以為生的環境。</p>',
+    cards:[
+      {emoji:'🟫',title:'土壤組成',desc:'土壤由礦物質、腐植質、水分和空氣組成。腐植質是腐爛的動植物，能提供植物養分。'},
+      {emoji:'🌱',title:'土壤與植物',desc:'土壤是植物生長的基礎，根在土壤中吸收水分和礦物質。不同植物喜歡不同土質。'},
+      {emoji:'🪱',title:'土壤生物',desc:'土壤裡住著蚯蚓、微生物等生物，牠們分解落葉和動物殘骸，讓土壤更肥沃。'},
+      {emoji:'♻️',title:'3R原則',desc:'Reduce減少使用、Reuse重複使用、Recycle回收再利用，是保護環境的三個重要原則。'},
+      {emoji:'🌊',title:'水污染',desc:'工廠廢水、垃圾傾倒會污染河川和海洋，危害魚類和飲用水安全。'},
+      {emoji:'💨',title:'空氣污染',desc:'汽車廢氣、工廠煙霧造成空氣污染。嚴重時會形成霧霾，影響人體健康。'},
+    ],
+    quiz:[
+      {q:'土壤主要由哪些成分組成？',opts:['只有泥沙','礦物質、腐植質、水和空氣','只有岩石','只有水'],ans:1},
+      {q:'蚯蚓對土壤有什麼幫助？',opts:['讓土壤變硬','分解有機物讓土壤肥沃','讓土壤變乾','沒有任何幫助'],ans:1},
+      {q:'3R原則中，「Recycle」是指？',opts:['減少使用','重複使用','回收再利用','拒絕使用'],ans:2},
+      {q:'下列哪個行為有助於保護環境？',opts:['多用一次性塑膠袋','隨地亂丟垃圾','垃圾分類回收','把廢水倒入河川'],ans:2},
+    ]
+  },
+  sc10:{
+    topic:'能源與生活',
+    article:'<p><strong>能源</strong>是讓機器運作、燈光照明、讓我們溫暖的動力來源。我們每天用電、開車、煮飯都需要能源。</p><p style="margin-top:10px">傳統能源包括<strong>煤炭、石油、天然氣</strong>，這些是數億年前的生物遺骸變成的，用完就沒有了，而且燃燒時會產生二氧化碳，造成<strong>全球暖化</strong>。</p><p style="margin-top:10px">因此，科學家積極發展<strong>再生能源</strong>，也就是用不完、對環境更友善的能源：<strong>太陽能</strong>（利用陽光發電）、<strong>風能</strong>（利用風力發電）、<strong>水力發電</strong>（利用水流）。台灣風景區常見的大風車就是風力發電機！</p>',
+    cards:[
+      {emoji:'⚡',title:'能源',desc:'能源是一切活動的動力來源，包括電力、熱能、動能等。我們生活中每天都在使用能源。'},
+      {emoji:'🛢',title:'化石燃料',desc:'煤炭、石油、天然氣是化石燃料，由古代生物遺骸形成，會用完，且燃燒產生污染。'},
+      {emoji:'☀️',title:'太陽能',desc:'利用太陽能板將陽光轉換成電力。乾淨、免費、無污染，是重要的再生能源。'},
+      {emoji:'💨',title:'風能',desc:'利用風力推動風機葉片，帶動發電機發電。台灣西部沿海有很多風力發電機。'},
+      {emoji:'💧',title:'水力發電',desc:'利用水流落差推動渦輪機發電。台灣有日月潭等水力發電站。'},
+      {emoji:'🌡',title:'全球暖化',desc:'大量燃燒化石燃料產生CO₂，使地球溫度上升，造成冰川融化、海平面上升等問題。'},
+    ],
+    quiz:[
+      {q:'下列哪個是再生能源？',opts:['煤炭','石油','太陽能','天然氣'],ans:2},
+      {q:'化石燃料燃燒產生什麼問題？',opts:['讓天氣更涼快','造成全球暖化','讓空氣更乾淨','增加雨量'],ans:1},
+      {q:'太陽能板是用來做什麼的？',opts:['煮飯','將陽光轉換成電力','幫助植物生長','淨化空氣'],ans:1},
+      {q:'台灣西部沿海常見的大風車是？',opts:['裝飾品','抽水機','風力發電機','量風速的儀器'],ans:2},
+    ]
+  },
+};
+
+function renderScienceLesson(id, body, course){
+  const d=SC_DATA[id];
+  if(!d){body.innerHTML='<div class="card"><p>課程建置中...</p></div>';return;}
+  body.innerHTML=`
+    <!-- 主題文章 -->
+    <div class="card">
+      <h3>📰 本課主題：${d.topic}</h3>
+      <div style="background:linear-gradient(135deg,#ecfdf5,#f0fdf4);border-radius:12px;padding:16px;border:1px solid #a7f3d0;font-size:14px;line-height:1.9;color:#065f46">
+        ${d.article}
+      </div>
+    </div>
+    <!-- 學習卡片 -->
+    <div class="card">
+      <h3>🔬 重點整理 <span style="font-size:12px;color:#888;font-weight:400">（點擊翻面看詳細說明）</span></h3>
+      <div class="flip-grid" id="sci-cards-${id}"></div>
+    </div>
+    <div id="sc-quiz-${id}"></div>
+  `;
+  const g=document.getElementById(`sci-cards-${id}`);
+  d.cards.forEach(c=>{
+    const fc=document.createElement('div');fc.className='flip-card';
+    fc.innerHTML=`<div class="flip-inner">
+      <div class="flip-front"><div class="fi-emoji">${c.emoji}</div><div class="fi-title">${c.title}</div></div>
+      <div class="flip-back"><div class="fb-title">${c.title}</div><div class="fb-desc">${c.desc}</div></div>
+    </div>`;
+    fc.onclick=()=>{playClick();fc.classList.toggle('flipped');};
+    g.appendChild(fc);
+  });
+  renderQuizBlock(d.quiz,`sc-quiz-${id}`,id,course);
+}
+
+// ── SOCIAL lessons ──
+const SO_DATA={
+  so1:{
+    topic:'我的家庭',
+    article:'<p>家庭是我們最溫暖的地方。<strong>核心家庭</strong>是指爸爸、媽媽和小孩組成的家庭；<strong>大家庭</strong>則包含爺爺奶奶、叔叔阿姨等更多親人一起生活。</p> <p style="margin-top:10px">每個家庭都有<strong>家庭規則</strong>，例如：飯前要洗手、睡前要刷牙、出門要告訴大人。這些規則幫助我們養成好習慣，讓全家人和平相處。</p> <p style="margin-top:10px">家裡每個人都有不同的<strong>工作和責任</strong>：爸媽努力工作賺錢，小孩認真讀書，大家<strong>分工合作</strong>，讓家裡運作順暢。家人之間要互相關心、體諒，有困難時互相幫助，這就是家的溫暖。</p>',
+    cards:[
+      {emoji:'👨‍👩‍👧‍👦',title:'核心家庭',desc:'爸爸、媽媽和小孩組成最基本的家庭單位。現代台灣大多數是核心家庭。'},
+      {emoji:'🏠',title:'家庭規則',desc:'每個家庭都有生活規則，幫助大家養成好習慣、和平相處。'},
+      {emoji:'🤝',title:'分工合作',desc:'爸媽工作、小孩讀書、各自打掃自己的房間，大家互相幫忙。'},
+      {emoji:'❤️',title:'家人關愛',desc:'家人之間要互相關心、支持和愛護，有困難時互相幫助。'},
+      {emoji:'🎂',title:'家庭活動',desc:'一起吃飯、出遊、慶生是增進感情的重要時光，創造美好回憶。'},
+      {emoji:'🌏',title:'大家庭',desc:'包含爺爺奶奶、叔叔阿姨、表兄弟姊妹的大家族，逢年過節聚在一起最熱鬧！'},
+    ],
+    quiz:[
+      {q:'核心家庭指的是？',opts:['只有父母','爸媽和小孩','爸媽小孩加祖父母','所有親戚'],ans:1},
+      {q:'家庭規則的主要目的是？',opts:['懲罰小孩','讓大人開心','養成好習慣、和平相處','限制自由'],ans:2},
+      {q:'「分工合作」的意思是？',opts:['一個人做所有事','大家各做自己的工作、互相幫忙','讓最小的人做所有事','不做任何家事'],ans:1},
+      {q:'下列哪件事能增進家人感情？',opts:['各自玩手機不說話','一起出遊慶生','互相爭吵','不理會家人'],ans:1},
+    ]
+  },
+  so2:{
+    topic:'我的社區',
+    article:'<p><strong>社區</strong>是我們居住和生活的地方，裡面有許多不同的公共設施，讓大家的生活更方便。</p> <p style="margin-top:10px">我們每天去的<strong>學校</strong>是學習知識的地方；生病時去<strong>醫院</strong>或<strong>診所</strong>看醫生；買東西去<strong>超市</strong>或<strong>市場</strong>；想放鬆去<strong>公園</strong>散步運動；想借書去<strong>圖書館</strong>安靜閱讀。</p> <p style="margin-top:10px">社區裡也有保護我們的人：<strong>警察局</strong>的警察叔叔維持治安，<strong>消防局</strong>的消防員負責救火和緊急救援。當我們遇到危險時，要記得打<strong>110報警</strong>、<strong>119叫救護車或消防車</strong>。</p> <p style="margin-top:10px">社區需要大家一起愛護，不亂丟垃圾、遵守規則、互相幫助，才能讓社區更美好！</p>',
+    cards:[
+      {emoji:'🏫',title:'學校',desc:'學習知識、交朋友的地方。從幼兒園、小學、國中到大學，我們在學校成長。'},
+      {emoji:'🏥',title:'醫院／診所',desc:'生病或受傷時，醫生護士照顧我們恢復健康。緊急時撥119。'},
+      {emoji:'🛒',title:'超市／市場',desc:'購買食物和日常用品的地方。市場賣新鮮蔬菜水果，超市商品種類更多。'},
+      {emoji:'🌳',title:'公園',desc:'社區的綠地，可以散步、運動、玩耍，讓身心放鬆。要愛護公園設施。'},
+      {emoji:'🏛',title:'圖書館',desc:'可以免費借閱書籍、雜誌的地方，要保持安靜，愛惜書本。'},
+      {emoji:'🚒',title:'警察局／消防局',desc:'警察維持治安（110），消防員救火救人（119）。他們是保護社區的英雄！'},
+    ],
+    quiz:[
+      {q:'緊急時要叫救護車，應該撥打哪個電話？',opts:['110','119','118','112'],ans:1},
+      {q:'想借書看應該去哪裡？',opts:['超市','公園','圖書館','醫院'],ans:2},
+      {q:'消防員的主要工作是？',opts:['買東西','救火和緊急救援','教書','看病'],ans:1},
+      {q:'如何讓社區更美好？',opts:['到處亂丟垃圾','不遵守規則','互相幫助愛護環境','只管自己'],ans:2},
+    ]
+  },
+  so3:{
+    topic:'認識台灣',
+    article:'<p>台灣是一個<strong>美麗的島嶼</strong>，位於亞洲東部，東臨太平洋，西隔台灣海峽與中國大陸相望，北邊有東海，南邊有南海。</p> <p style="margin-top:10px">台灣的地形很多樣：中央是<strong>高山</strong>，台灣最高峰是<strong>玉山</strong>（海拔3952公尺），四面環海，有美麗的海岸線。台灣氣候溫暖潮濕，適合農業，有「水果王國」的美稱，<strong>芒果、鳳梨、釋迦、蓮霧</strong>都很有名。</p> <p style="margin-top:10px">台灣有豐富的<strong>文化多元性</strong>：台灣原住民是最早的住民，有16個族群，各有不同的語言和文化。此外，台灣的<strong>夜市文化</strong>、美食、廟會也聞名全世界。台北101曾是世界第一高樓，<strong>珍珠奶茶</strong>是台灣發明的！</p>',
+    cards:[
+      {emoji:'🗺',title:'地理位置',desc:'台灣位於亞洲東部，東臨太平洋，面積約3.6萬平方公里，人口約2300萬人。'},
+      {emoji:'⛰',title:'玉山',desc:'台灣最高峰，海拔3952公尺，是東北亞最高山峰，四季景色迷人。'},
+      {emoji:'🌺',title:'水果王國',desc:'台灣氣候溫暖，盛產芒果、鳳梨、釋迦、蓮霧、龍眼、荔枝等熱帶水果。'},
+      {emoji:'🏮',title:'多元文化',desc:'台灣有16個原住民族群，加上閩南、客家、外省等文化，形成豐富多元的台灣文化。'},
+      {emoji:'🧋',title:'台灣之光',desc:'珍珠奶茶是台灣發明的，台北101、故宮博物院、九份老街都是著名景點。'},
+      {emoji:'🚆',title:'便利交通',desc:'台灣有高速鐵路（高鐵）連接南北，各大城市有捷運，也有台鐵環島。'},
+    ],
+    quiz:[
+      {q:'台灣最高峰是哪一座山？',opts:['阿里山','合歡山','玉山','雪山'],ans:2},
+      {q:'台灣被稱為什麼王國？',opts:['蔬菜王國','水果王國','海鮮王國','花卉王國'],ans:1},
+      {q:'珍珠奶茶是哪裡發明的？',opts:['日本','香港','台灣','新加坡'],ans:2},
+      {q:'台灣的原住民共有幾個族群？',opts:['8個','12個','16個','20個'],ans:2},
+    ]
+  },
+  so4:{
+    topic:'節日與習俗',
+    article:'<p>台灣有許多重要的傳統節日，這些節日讓我們傳承文化、凝聚家人感情。</p> <p style="margin-top:10px"><strong>春節</strong>（農曆正月初一）是最重要的節日，全家團圓、發紅包、貼春聯、放鞭炮，象徵新年新希望。<strong>元宵節</strong>（農曆正月十五）提燈籠、猜燈謎、吃湯圓，象徵團圓。</p> <p style="margin-top:10px"><strong>清明節</strong>（國曆4月5日前後）掃墓祭祖，緬懷先人。<strong>端午節</strong>（農曆五月初五）划龍舟、吃粽子，相傳是紀念詩人屈原。<strong>中元節</strong>（農曆七月十五）祭祀祖先。<strong>中秋節</strong>（農曆八月十五）全家賞月、吃月餅和柚子，現代人還喜歡烤肉！</p> <p style="margin-top:10px">現代節日還有<strong>兒童節</strong>（4月4日）、<strong>母親節</strong>（五月第二個星期日）和<strong>父親節</strong>（八月八日），讓我們懂得感恩父母。</p>',
+    cards:[
+      {emoji:'🧧',title:'春節',desc:'農曆新年，全家團圓、發紅包、貼春聯、穿新衣、放鞭炮，是一年中最重要的節日。'},
+      {emoji:'🏮',title:'元宵節',desc:'農曆正月十五，提燈籠、猜燈謎、吃湯圓，象徵新年最後的慶典。'},
+      {emoji:'🚣',title:'端午節',desc:'農曆五月初五，划龍舟、吃粽子、喝雄黃酒，相傳紀念愛國詩人屈原。'},
+      {emoji:'🥮',title:'中秋節',desc:'農曆八月十五，全家賞月、吃月餅和柚子，現代人喜歡全家一起烤肉。'},
+      {emoji:'👧',title:'兒童節',desc:'每年4月4日，是小朋友的節日。學校通常會舉辦活動，讓小朋友玩得開心。'},
+      {emoji:'💝',title:'母親節',desc:'每年五月第二個星期日，感謝媽媽的辛勞。父親節是8月8日（爸爸節）。'},
+    ],
+    quiz:[
+      {q:'端午節的主要活動是？',opts:['賞月吃月餅','提燈籠猜謎','划龍舟吃粽子','發紅包放鞭炮'],ans:2},
+      {q:'中秋節在農曆幾月幾日？',opts:['五月初五','七月十五','八月十五','正月十五'],ans:2},
+      {q:'兒童節是哪一天？',opts:['3月3日','4月4日','5月5日','6月6日'],ans:1},
+      {q:'元宵節吃什麼象徵團圓？',opts:['粽子','月餅','湯圓','年糕'],ans:2},
+    ]
+  },
+  so5:{
+    topic:'生活禮儀',
+    article:'<p><strong>禮儀</strong>是我們與人相處的方式，懂得禮儀讓別人感受到我們的尊重和善意，也讓自己受到別人的喜愛。</p> <p style="margin-top:10px"><strong>問候禮儀</strong>：早上見到老師和長輩說「早安」，離開時說「再見」，接受幫助時說「謝謝」，做錯事時說「對不起」。這些簡單的話，能讓人感到溫暖。</p> <p style="margin-top:10px"><strong>公共場所禮儀</strong>：在圖書館、電影院要<strong>保持安靜</strong>；搭乘電梯、手扶梯要靠右站立，讓有急事的人通過；排隊要有秩序，不插隊；在捷運和公車上要讓座給老人、孕婦和小孩。</p> <p style="margin-top:10px"><strong>餐桌禮儀</strong>：吃飯前等大家都就座再開動，不挑食、不浪費食物，嘴裡有食物時不說話，飯後要把碗筷放好。培養好的禮儀習慣，從小做起！</p>',
+    cards:[
+      {emoji:'🙏',title:'問候禮儀',desc:'見到長輩說「您好/早安」，離開說「再見」，接受幫助說「謝謝」，做錯事說「對不起」。'},
+      {emoji:'🚶',title:'走路禮儀',desc:'走路靠右側，不奔跑推擠，讓老弱婦孺先走，在走廊和樓梯保持安靜。'},
+      {emoji:'🍽',title:'餐桌禮儀',desc:'等大家坐好再開動，不挑食，嘴裡有食物不說話，不浪費食物，飯後收拾碗筷。'},
+      {emoji:'🤫',title:'公共場所',desc:'圖書館電影院要保持安靜，搭乘交通工具要讓座，排隊不插隊。'},
+      {emoji:'🗑',title:'環境整潔',desc:'垃圾要分類丟進垃圾桶，愛護公共設施，不在牆壁亂塗亂畫。'},
+      {emoji:'🤝',title:'待人禮儀',desc:'尊重他人的感受，不霸凌同學，接納不同意見，學會欣賞別人的優點。'},
+    ],
+    quiz:[
+      {q:'在圖書館的正確行為是？',opts:['大聲說話','奔跑玩耍','保持安靜','到處吃東西'],ans:2},
+      {q:'做錯事時應該說什麼？',opts:['不說話','謝謝','對不起','再見'],ans:2},
+      {q:'搭捷運時應該讓座給誰？',opts:['同學','老人和孕婦','只給外國人','不需要讓座'],ans:1},
+      {q:'下列哪個是好的餐桌禮儀？',opts:['搶先吃不等人','邊吃邊大聲說話','等大家坐好再開動','把不喜歡的食物丟掉'],ans:2},
+    ]
+  },
+  so6:{
+    topic:'政府與法律',
+    article:'<p>台灣是<strong>民主國家</strong>，政府的工作是管理國家、服務人民。台灣的<strong>總統</strong>是國家最高領導人，由全體國民投票選出；<strong>縣市長</strong>負責管理各縣市的事務。</p><p style="margin-top:10px"><strong>法律</strong>是大家都要遵守的規則，保護每個人的安全和權利。偷竊、傷害他人、闖紅燈都是違法的行為，違法的人要接受法律制裁。小朋友遵守<strong>校規</strong>，長大後遵守法律，這樣社會才能和平運作。</p><p style="margin-top:10px">每個人都有<strong>投票權</strong>（滿18歲），可以選出自己信任的領導人。選舉是民主制度的重要體現。</p>',
+    cards:[
+      {emoji:'🏛',title:'政府',desc:'政府負責制定政策、管理公共事務，包括教育、交通、衛生等，服務全體人民。'},
+      {emoji:'👑',title:'總統',desc:'台灣總統是國家最高領導人，任期4年，由全體18歲以上公民投票選出。'},
+      {emoji:'🏙',title:'縣市長',desc:'縣市長負責管理地方事務，如修路、辦學校、垃圾清運等，也是由市民投票選出。'},
+      {emoji:'⚖️',title:'法律',desc:'法律是全體公民必須遵守的規定。法律保護人民的生命財產安全，維持社會秩序。'},
+      {emoji:'🗳️',title:'投票選舉',desc:'民主國家的公民可以通過投票選出自己的領導人，表達自己的意見。台灣18歲可投票。'},
+      {emoji:'📋',title:'校規',desc:'校規是學校的規定，幫助維持學習環境。遵守校規是守法的第一步。'},
+    ],
+    quiz:[
+      {q:'台灣的總統由誰選出？',opts:['由政府任命','全體國民投票選出','由國會決定','由前任總統指定'],ans:1},
+      {q:'法律的主要目的是？',opts:['懲罰所有人','限制人民自由','保護人民安全和維持秩序','讓政府有更多權力'],ans:2},
+      {q:'在台灣，幾歲才有投票權？',opts:['16歲','18歲','20歲','25歲'],ans:1},
+      {q:'下列哪個行為是違法的？',opts:['過馬路走斑馬線','闖紅燈','在學校讀書','幫助他人'],ans:1},
+    ]
+  },
+  so7:{
+    topic:'世界各地的文化',
+    article:'<p>地球上有<strong>超過200個國家</strong>，每個國家都有自己獨特的語言、食物、服裝和風俗習慣，這就是<strong>文化多樣性</strong>。</p><p style="margin-top:10px">在<strong>日本</strong>，人們見面時互相鞠躬表示尊重；在<strong>印度</strong>，人們用右手吃飯，把左手視為不乾淨的；在<strong>中東</strong>地區，人們特別重視待客之道，貴賓必須受到最好的招待。</p><p style="margin-top:10px"><strong>飲食文化</strong>也大不同：義大利人愛吃披薩和義大利麵；日本人的主食是米飯和壽司；墨西哥人喜歡吃玉米餅。了解不同文化，讓我們更有包容心和國際視野！</p>',
+    cards:[
+      {emoji:'🗺',title:'文化多樣性',desc:'世界上有超過200個國家，7000多種語言，各地的食衣住行都有獨特的文化特色。'},
+      {emoji:'🎎',title:'日本文化',desc:'日本人見面鞠躬，有茶道、花道、武道文化，以精細工藝和守時守禮聞名於世界。'},
+      {emoji:'🕌',title:'中東文化',desc:'中東地區以阿拉伯文化為主，熱情好客，重視家庭，清真寺是重要的宗教場所。'},
+      {emoji:'🍕',title:'飲食差異',desc:'各地飲食文化不同：義大利有披薩、日本有壽司、印度有咖哩、墨西哥有玉米餅。'},
+      {emoji:'👘',title:'傳統服裝',desc:'各國有傳統服裝：日本有和服、韓國有韓服、印度有紗麗、台灣原住民有各族服飾。'},
+      {emoji:'🤝',title:'文化尊重',desc:'每種文化都有其獨特價值，我們要尊重和包容不同的文化，不嘲笑他人的習俗。'},
+    ],
+    quiz:[
+      {q:'日本人見面時通常如何表示尊重？',opts:['握手','親吻臉頰','鞠躬','拍肩膀'],ans:2},
+      {q:'義大利的著名食物是？',opts:['壽司和拉麵','披薩和義大利麵','咖哩和烤餅','玉米餅和豆子'],ans:1},
+      {q:'學習不同國家文化有什麼好處？',opts:['讓我們嘲笑他人','增進包容心和國際視野','讓我們放棄自己的文化','沒有任何好處'],ans:1},
+      {q:'世界上大約有幾個國家？',opts:['50個','100個','150個','超過200個'],ans:3},
+    ]
+  },
+  so8:{
+    topic:'各種職業',
+    article:'<p>社會上有很多不同的<strong>職業</strong>，每個職業都有它的重要性，大家各司其職，讓社會順利運作。</p><p style="margin-top:10px"><strong>老師</strong>傳授知識，培育下一代；<strong>醫生和護士</strong>治療病患，守護健康；<strong>警察</strong>維持治安；<strong>消防員</strong>救火救人；<strong>農夫</strong>種植食物讓大家有飯吃；<strong>工程師</strong>設計橋梁和建築物。</p><p style="margin-top:10px">每個職業都需要學習和努力。沒有哪個職業比較高貴或低賤，重要的是認真工作、對社會有貢獻。你長大後想做什麼工作呢？</p>',
+    cards:[
+      {emoji:'👩‍⚕️',title:'醫生護士',desc:'守護人民健康，治療疾病，在醫院和診所工作。需要學習多年醫學知識。'},
+      {emoji:'👮',title:'警察',desc:'維持社會治安，幫助有困難的人，遇到危險打110。每天保護我們的安全。'},
+      {emoji:'👨‍🌾',title:'農夫',desc:'種植蔬菜、水果和稻米，讓大家有食物可吃。農夫的工作非常辛苦也很重要。'},
+      {emoji:'👩‍💻',title:'工程師',desc:'設計橋梁、建築、電腦程式和各種機器，讓我們的生活更方便。'},
+      {emoji:'🎨',title:'藝術家',desc:'創作音樂、繪畫、舞蹈、文學，豐富我們的精神生活和文化。'},
+      {emoji:'🌟',title:'職業平等',desc:'每個職業都很重要，沒有高低之分。認真工作、對社會有貢獻才是最重要的。'},
+    ],
+    quiz:[
+      {q:'農夫對社會最主要的貢獻是？',opts:['製造電腦','種植食物','治療疾病','設計建築'],ans:1},
+      {q:'遇到危險需要警察幫助，應撥打？',opts:['119','110','118','112'],ans:1},
+      {q:'下列哪個說法正確？',opts:['醫生比農夫重要','老師比清潔工高貴','每個職業都有其重要性','工程師最了不起'],ans:2},
+      {q:'工程師的主要工作是？',opts:['治療病患','維持治安','設計橋梁建築等','種植農作物'],ans:2},
+    ]
+  },
+  so9:{
+    topic:'交通與安全',
+    article:'<p>交通工具讓我們能快速移動。在台灣，我們可以搭乘<strong>公車、捷運、火車、高鐵</strong>等大眾交通工具，也可以搭乘轎車、騎腳踏車。飛機讓我們能飛往世界各地，輪船則運送大量貨物穿越海洋。</p><p style="margin-top:10px"><strong>交通安全</strong>非常重要。過馬路要走<strong>斑馬線</strong>，等<strong>綠燈</strong>才能通行；騎腳踏車要戴<strong>安全帽</strong>；坐車要繫<strong>安全帶</strong>；不能在馬路上玩耍。</p><p style="margin-top:10px">遇到交通事故要打<strong>110報警</strong>或<strong>119叫救護車</strong>，不要隨意移動傷者。記住：遵守交通規則，保護自己也保護別人！</p>',
+    cards:[
+      {emoji:'🚇',title:'大眾運輸',desc:'公車、捷運、火車、高鐵是大眾運輸工具。搭乘大眾運輸環保省錢，也能減少交通壅塞。'},
+      {emoji:'✈️',title:'飛機',desc:'飛機是最快的交通工具，讓我們能在幾小時內抵達世界各地。台灣有桃園國際機場。'},
+      {emoji:'🚦',title:'交通號誌',desc:'紅燈停、綠燈行、黃燈注意。行人過馬路要看號誌，走斑馬線。'},
+      {emoji:'⛑️',title:'安全帽',desc:'騎腳踏車或機車時必須戴安全帽。安全帽能保護頭部，大幅降低受傷風險。'},
+      {emoji:'🚗',title:'安全帶',desc:'坐汽車一定要繫安全帶，前後座都要繫。安全帶能在緊急時保護乘客。'},
+      {emoji:'🚸',title:'行人安全',desc:'不在馬路上玩耍，過馬路看左右，走斑馬線，等綠燈，不追逐奔跑。'},
+    ],
+    quiz:[
+      {q:'過馬路應該怎麼做？',opts:['隨意穿越','走斑馬線等綠燈','跑快一點','從停著的車旁邊穿過'],ans:1},
+      {q:'騎腳踏車時一定要戴什麼？',opts:['手套','安全帽','口罩','護膝'],ans:1},
+      {q:'遇到交通事故應該撥打什麼電話？',opts:['104','110或119','117','123'],ans:1},
+      {q:'下列哪種交通工具最環保？',opts:['飛機','大型貨車','腳踏車','摩托車'],ans:2},
+    ]
+  },
+  so10:{
+    topic:'消費與理財',
+    article:'<p><strong>金錢</strong>是我們用來交換商品和服務的工具。台灣使用<strong>新台幣</strong>，硬幣有1元、5元、10元、50元，紙幣有100元、200元、500元、1000元。</p><p style="margin-top:10px">我們賺來的錢可以用來<strong>消費</strong>（購買需要的東西），也應該<strong>儲蓄</strong>（存起來備用）。聰明消費的原則是：先買<strong>需要的</strong>，再買<strong>想要的</strong>；不要因為別人有就跟風購買。</p><p style="margin-top:10px">小朋友可以利用<strong>存錢筒</strong>或銀行帳戶存零用錢。每次收到零用錢可以先存一部分，再用剩下的。養成良好的<strong>理財習慣</strong>從小開始，長大後才能聰明管理金錢！</p>',
+    cards:[
+      {emoji:'💴',title:'新台幣',desc:'台灣使用新台幣，硬幣：1、5、10、50元；紙幣：100、200、500、1000、2000元。'},
+      {emoji:'🛍',title:'消費',desc:'用金錢購買商品（食物、玩具、衣服）和服務（理髮、看醫生）稱為消費。'},
+      {emoji:'🐷',title:'儲蓄',desc:'把金錢存起來備用或實現目標叫儲蓄。存錢筒、銀行帳戶都是存錢的好方法。'},
+      {emoji:'✅',title:'需要vs想要',desc:'需要是生活必須品（食物、衣服）；想要是希望擁有的（玩具、零食）。先滿足需要再考慮想要。'},
+      {emoji:'📊',title:'記帳',desc:'記下每天的收入和支出，可以幫助我們了解錢花在哪裡，更有計畫地使用金錢。'},
+      {emoji:'🌱',title:'理財習慣',desc:'從小養成存錢習慣：每次得到零用錢，先存10~20%，剩下再規劃花用。'},
+    ],
+    quiz:[
+      {q:'台灣使用什麼貨幣？',opts:['美元','人民幣','日幣','新台幣'],ans:3},
+      {q:'「需要」和「想要」的差別是？',opts:['沒有差別','需要是必需品，想要是希望擁有的','想要比需要重要','都要立刻買'],ans:1},
+      {q:'聰明消費的原則是？',opts:['看到喜歡的就買','先買想要的再買需要的','先買需要的再考慮想要的','把錢全部花光'],ans:2},
+      {q:'儲蓄的目的是？',opts:['讓錢消失','炫耀有錢','備用或實現目標','不讓別人借錢'],ans:2},
+    ]
+  },
+};
+
+function renderSocialLesson(id, body, course){
+  const d=SO_DATA[id];
+  if(!d){body.innerHTML='<div class="card"><p>課程建置中...</p></div>';return;}
+  body.innerHTML=`
+    <!-- 主題文章 -->
+    <div class="card">
+      <h3>📰 本課主題：${d.topic}</h3>
+      <div style="background:linear-gradient(135deg,#fef9ee,#fffbf0);border-radius:12px;padding:16px;border:1px solid #fcd34d;font-size:14px;line-height:1.9;color:#78350f">
+        ${d.article}
+      </div>
+    </div>
+    <!-- 學習卡片 -->
+    <div class="card">
+      <h3>🗂 重點卡片 <span style="font-size:12px;color:#888;font-weight:400">（點擊翻面）</span></h3>
+      <div class="flip-grid" id="soc-cards-${id}"></div>
+    </div>
+    <div id="so-quiz-${id}"></div>
+  `;
+  const g=document.getElementById(`soc-cards-${id}`);
+  d.cards.forEach(c=>{
+    const fc=document.createElement('div');fc.className='flip-card';
+    fc.innerHTML=`<div class="flip-inner">
+      <div class="flip-front"><div class="fi-emoji">${c.emoji}</div><div class="fi-title">${c.title}</div></div>
+      <div class="flip-back"><div class="fb-title">${c.title}</div><div class="fb-desc">${c.desc}</div></div>
+    </div>`;
+    fc.onclick=()=>{playClick();fc.classList.toggle('flipped');};
+    g.appendChild(fc);
+  });
+  renderQuizBlock(d.quiz,`so-quiz-${id}`,id,course);
+}
+
+// ── PE lessons ──
+const PE_DATA={
+  pe1:{exercises:[
+    {emoji:'🙆',name:'頸部轉動',desc:'慢慢轉動脖子，左右各5次',time:30},
+    {emoji:'🤸',name:'肩膀繞圈',desc:'雙肩向前向後各繞10圈',time:30},
+    {emoji:'🧎',name:'彎腰觸趾',desc:'站直，慢慢向前彎，嘗試碰到腳趾',time:30},
+    {emoji:'🦵',name:'膝蓋彎曲',desc:'雙手扶膝，輕輕彎曲伸直，各10次',time:30},
+    {emoji:'🏃',name:'原地慢跑',desc:'原地輕鬆慢跑1分鐘，暖活全身',time:60},
+  ],quiz:[{q:'暖身運動的目的是？',opts:['讓身體更累','預防運動傷害','讓身體更重','無特別目的'],ans:1},{q:'哪個不是暖身動作？',opts:['頸部轉動','肩膀繞圈','舉重','膝蓋彎曲'],ans:2},{q:'運動前應該先做什麼？',opts:['衝刺跑步','暖身運動','吃大餐','睡覺'],ans:1}]},
+  pe2:{exercises:[
+    {emoji:'⚽',name:'足球',desc:'用腳踢球進網，每隊11人',time:0},
+    {emoji:'🏀',name:'籃球',desc:'用手運球投籃，每隊5人',time:0},
+    {emoji:'🏐',name:'排球',desc:'在網子兩邊用手擊球，每隊6人',time:0},
+    {emoji:'🏓',name:'桌球',desc:'用小拍子打小球，可1對1或2對2',time:0},
+    {emoji:'🎾',name:'網球',desc:'在球場上用球拍打球，可單打或雙打',time:0},
+    {emoji:'🏸',name:'羽毛球',desc:'打羽毛製的球，不能落地',time:0},
+  ],quiz:[{q:'足球每隊有幾個人？',opts:['5人','9人','11人','15人'],ans:2},{q:'籃球主要用什麼部位打球？',opts:['腳','頭','手','肩膀'],ans:2},{q:'排球時球不能怎樣？',opts:['碰網','出界','落地','太高'],ans:2}]},
+  pe3:{exercises:[
+    {emoji:'🤸',name:'前滾翻',desc:'蹲下，低頭，雙手撐地，順勢翻滾',time:0},
+    {emoji:'⭐',name:'星形跳',desc:'跳起時手腳張開成星形，落地屈膝',time:30},
+    {emoji:'🧗',name:'跨步走',desc:'大步往前走，感受身體平衡',time:30},
+    {emoji:'🤼',name:'拍球練習',desc:'練習連續拍球，培養手感和節奏',time:60},
+  ],quiz:[{q:'前滾翻時頭應該怎樣？',opts:['抬高','放低','向左','向右'],ans:1},{q:'星形跳落地時膝蓋應該？',opts:['伸直','彎曲','向外','不動'],ans:1},{q:'體操練習主要訓練？',opts:['力量','柔軟度和協調','速度','耐力'],ans:1}]},
+  pe4:{exercises:[
+    {emoji:'🏊',name:'入水前規則',desc:'不在泳池邊奔跑，不推人入水',time:0},
+    {emoji:'🦺',name:'穿救生衣',desc:'不會游泳時必須穿救生衣',time:0},
+    {emoji:'🆘',name:'溺水求救',desc:'在水中遇困難，大聲呼救並揮手',time:0},
+    {emoji:'🌊',name:'水流安全',desc:'不去危險水域，不在溪流旁玩耍',time:0},
+  ],quiz:[{q:'在泳池旁邊應該？',opts:['奔跑','緩步行走','跳入水中','推人'],ans:1},{q:'不會游泳應該？',opts:['直接跳入','穿救生衣','快速學習','不管它'],ans:1},{q:'遇到危險水流應該？',opts:['游進去','繼續玩','遠離危險水域','大聲笑'],ans:2}]},
+  pe5:{exercises:[
+    {emoji:'🏃',name:'每天運動30分鐘',desc:'散步、跑步、跳繩都算運動',time:0},
+    {emoji:'😴',name:'充足睡眠',desc:'小學生每晚需要9-11小時的睡眠',time:0},
+    {emoji:'🥗',name:'均衡飲食',desc:'多吃蔬果，少吃油炸食物和糖果',time:0},
+    {emoji:'💧',name:'多喝水',desc:'每天喝6-8杯水，保持身體水分',time:0},
+    {emoji:'🧼',name:'個人衛生',desc:'勤洗手、刷牙，保持身體清潔',time:0},
+  ],quiz:[{q:'小學生每晚需要幾小時睡眠？',opts:['5-6小時','7-8小時','9-11小時','12小時以上'],ans:2},{q:'均衡飲食應該多吃什麼？',opts:['油炸食物','糖果','蔬菜水果','汽水'],ans:2},{q:'每天應該喝多少水？',opts:['1-2杯','3-4杯','6-8杯','10杯以上'],ans:2}]},
+  pe6:{exercises:[
+    {emoji:'🧘',name:'山式站立',desc:'雙腳併攏，挺胸站直，雙手自然垂放，感受身體平衡',time:30},
+    {emoji:'🌳',name:'樹式平衡',desc:'一腳站立，另一腳踩在膝蓋內側，雙手合掌舉高',time:30},
+    {emoji:'😺',name:'貓式伸展',desc:'四肢著地，吸氣時抬頭挺背，吐氣時拱背低頭',time:30},
+    {emoji:'🐍',name:'眼鏡蛇式',desc:'俯臥，手撐地板，緩緩抬起上半身，伸展腹部',time:30},
+    {emoji:'🍃',name:'深呼吸放鬆',desc:'閉上眼睛，慢慢吸氣4秒，憋氣2秒，吐氣6秒',time:60},
+  ],quiz:[{q:'瑜伽練習最重視什麼？',opts:['速度快','呼吸和身體平衡','大聲喊叫','競爭勝負'],ans:1},{q:'深呼吸有什麼好處？',opts:['讓人更累','幫助放鬆和集中注意力','讓人頭暈','沒有效果'],ans:1},{q:'做瑜伽時應該怎樣？',opts:['強迫自己做到極限','慢慢感受身體的伸展','比誰做得好','閉著眼睛跑步'],ans:1}]},
+  pe7:{exercises:[
+    {emoji:'🏐',name:'傳球接力',desc:'兩人一組，練習各種傳接球方式',time:60},
+    {emoji:'🤸',name:'接龍跳繩',desc:'全班一起跳長繩，每人輪流跳入再跳出',time:60},
+    {emoji:'🎯',name:'保齡球',desc:'用球瓶和球，合作計算分數，輪流投球',time:0},
+    {emoji:'🏃',name:'搬運接力賽',desc:'分隊比賽，把球從一端傳到另一端，考驗合作',time:60},
+  ],quiz:[{q:'團隊遊戲中最重要的是？',opts:['一個人包辦所有事','互相合作溝通','只顧自己贏','不理隊友'],ans:1},{q:'玩遊戲輸了應該怎麼做？',opts:['發脾氣鬧場','不承認輸了','接受結果，下次更努力','打對方'],ans:2},{q:'在團隊遊戲中遇到困難應該？',opts:['一個人承受','向隊友求助，共同解決','放棄比賽','責怪別人'],ans:1}]},
+  pe8:{exercises:[
+    {emoji:'🏃',name:'正確跑步姿勢',desc:'收腹挺胸，手臂自然擺動，腳跟先著地，目視前方',time:0},
+    {emoji:'💨',name:'短跑衝刺',desc:'30公尺衝刺練習，注意起跑姿勢和全力衝刺',time:30},
+    {emoji:'🦘',name:'立定跳遠',desc:'雙腳站立，屈膝蓄力，雙臂向後，用力向前跳',time:0},
+    {emoji:'📏',name:'助跑跳遠',desc:'助跑5步，用力踏板，身體向前躍出，雙腳落地',time:0},
+  ],quiz:[{q:'跑步時眼睛應該看哪裡？',opts:['看地上','看腳','目視前方','看天空'],ans:2},{q:'立定跳遠起跳前應該？',opts:['站直不動','屈膝蓄力，雙臂向後','往後跳','閉眼睛'],ans:1},{q:'田徑比賽最重要的安全規則是？',opts:['可以推擠對方','暖身後才開始','越快越好不管姿勢','比賽時說話'],ans:1}]},
+  pe9:{exercises:[
+    {emoji:'🔴',name:'仰臥起坐',desc:'屈膝仰臥，雙手抱頭，用腹肌力量起身，做20下',time:60},
+    {emoji:'💪',name:'伏地挺身',desc:'俯臥撐地，手與肩同寬，身體保持直線，上下10次',time:30},
+    {emoji:'⬛',name:'平板支撐',desc:'前臂撐地，身體成直線，保持30秒不塌腰',time:30},
+    {emoji:'🦵',name:'深蹲',desc:'雙腳肩寬，背部打直，慢慢蹲下膝蓋不超過腳尖，起立，做15下',time:60},
+    {emoji:'🤸',name:'體前彎',desc:'站直，慢慢向前彎腰，雙手摸向地板，保持10秒',time:30},
+  ],quiz:[{q:'鍛鍊腹肌最有效的動作是？',opts:['跑步','仰臥起坐','伏地挺身','深蹲'],ans:1},{q:'體適能包含哪些要素？',opts:['只有速度','耐力、肌力和柔軟度','只有肌力','只有柔軟度'],ans:1},{q:'運動前為什麼要暖身？',opts:['讓身體更重','預防運動傷害','讓比賽更好看','增加體重'],ans:1}]},
+  pe10:{exercises:[
+    {emoji:'🏆',name:'認識運動精神',desc:'了解「公平競爭、尊重對手、接受裁判、勝不驕敗不餒」的含義',time:0},
+    {emoji:'🤝',name:'賽後握手',desc:'比賽結束後，不論勝負都和對手握手致意',time:0},
+    {emoji:'👏',name:'為對手加油',desc:'欣賞對手的精彩表現，為對方鼓掌加油',time:0},
+    {emoji:'🎽',name:'遵守規則',desc:'不使用違禁方法取勝，遵守比賽規則和裁判決定',time:0},
+  ],quiz:[{q:'運動精神最重要的一點是？',opts:['一定要贏','公平競爭和尊重對手','用任何方式取勝','只顧自己'],ans:1},{q:'輸了比賽應該怎麼做？',opts:['發脾氣','責怪裁判','握手道謝並繼續努力','哭鬧不停'],ans:2},{q:'對方有精彩表現時應該？',opts:['假裝沒看到','批評對方','為對方鼓掌欣賞','感到嫉妒'],ans:2}]},
+};
+
+function renderPELesson(id, body, course){
+  const d=PE_DATA[id];
+  if(!d){body.innerHTML='<div class="card"><p>課程建置中...</p></div>';return;}
+  let timerInt=null;
+  body.innerHTML=`
+    <div class="card">
+      <h3>💪 運動項目</h3>
+      <div id="pe-exercises"></div>
+    </div>
+    <div id="pe-quiz-${id}"></div>
+  `;
+  const exDiv=document.getElementById('pe-exercises');
+  d.exercises.forEach((ex,i)=>{
+    const div=document.createElement('div');
+    div.className='exercise-card';div.id=`ex-${i}`;
+    div.innerHTML=`<div class="ex-icon">${ex.emoji}</div><div class="ex-info"><h4>${ex.name}</h4><p>${ex.desc}</p></div>${ex.time>0?`<button class="btn btn-primary btn-sm" onclick="startTimer(${ex.time},${i})">▶ 計時</button>`:`<button class="btn btn-success btn-sm" onclick="markExDone(${i})">✅ 完成</button>`}`;
+    exDiv.appendChild(div);
+  });
+  renderQuizBlock(d.quiz, `pe-quiz-${id}`, id, course);
+  window.startTimer=function(sec,idx){
+    let left=sec;
+    const card=document.getElementById(`ex-${idx}`);
+    const btn=card.querySelector('button');
+    btn.textContent=`⏱ ${left}s`;
+    if(timerInt)clearInterval(timerInt);
+    timerInt=setInterval(()=>{
+      left--;btn.textContent=`⏱ ${left}s`;
+      if(left<=0){clearInterval(timerInt);btn.textContent='✅ 完成！';playCorrect();card.classList.add('done-ex');}
+    },1000);
+  };
+  window.markExDone=function(idx){
+    const card=document.getElementById(`ex-${idx}`);
+    card.classList.add('done-ex');
+    card.querySelector('button').textContent='✅ 完成！';
+    playClick();
+  };
+}
+
+// ══════════════════════════════════════════
+// GENERIC QUIZ BLOCK
+// ══════════════════════════════════════════
+function renderQuizBlock(questions, containerId, lessonId, course){
+  let qi=0, correct=0;
+  const total=questions.length;
+  function render(){
+    const el=document.getElementById(containerId);
+    if(!el)return;
+    if(qi>=total){
+      const pct=Math.round(correct/total*100);
+      el.innerHTML=`
+        <div class="lesson-complete">
+          <div class="lc-icon">${pct>=70?'🏆':'💪'}</div>
+          <div class="lc-title">${pct>=70?'太棒了！':'繼續加油！'}</div>
+          <div class="lc-sub">答對 ${correct}/${total} 題（${pct}%）</div>
+          ${!completedLessons.includes(lessonId)?`<button class="btn btn-primary" onclick="markDone('${lessonId}',${course.stars},'${course.title}');this.disabled=true;this.textContent='已領取 ✅'">領取 ${course.stars} 顆星 ⭐</button>`:'<div style="color:#10b981;font-weight:600">✅ 已完成此課程</div>'}
+        </div>`;
+      return;
+    }
+    const q=questions[qi];
+    el.innerHTML=`
+      <div class="card">
+        <h3>📝 小測驗（${qi+1}/${total}）</h3>
+        <div class="prog-bar"><div class="prog-fill" style="width:${qi/total*100}%"></div></div>
+        <div class="prog-row"><span>進度</span><span>${qi}/${total}</span></div>
+        <div class="q-box"><div class="q-text">${q.q}</div></div>
+        <div class="quiz-opts">
+          ${q.opts.map((o,i)=>`<div class="quiz-opt" onclick="answerQ(${i})">${o}</div>`).join('')}
+        </div>
+        <div id="quiz-fb-${containerId}" style="text-align:center;font-size:15px;font-weight:600;min-height:22px;margin-top:8px"></div>
+        <div style="text-align:right;margin-top:8px">
+          <button class="btn btn-gray btn-sm" id="next-btn-${containerId}" style="display:none" onclick="nextQ()">下一題 ➡️</button>
+        </div>
+      </div>`;
+    window.answerQ=function(i){
+      const opts=document.querySelectorAll('.quiz-opt');
+      const fb=document.getElementById(`quiz-fb-${containerId}`);
+      opts.forEach(o=>o.onclick=null);
+      if(i===q.ans){correct++;playCorrect();opts[i].classList.add('correct');fb.textContent='✅ 答對了！';fb.style.color='#10b981';}
+      else{playWrong();opts[i].classList.add('wrong');opts[q.ans].classList.add('correct');fb.textContent=`❌ 正確答案：${q.opts[q.ans]}`;fb.style.color='#ef4444';}
+      document.getElementById(`next-btn-${containerId}`).style.display='inline-block';
+    };
+    window.nextQ=function(){qi++;render();};
+  }
+  render();
+}
+
+// ══════════════════════════════════════════
+// HOME PAGE
+// ══════════════════════════════════════════
+function renderHome(){
+  document.getElementById('home-stars').textContent=stars;
+  document.getElementById('home-done').textContent=completedLessons.length;
+  document.getElementById('home-streak').textContent=streak;
+
+  // Recommend next unlocked lessons
+  const rec=document.getElementById('home-recommend');
+  const recLessons=[];
+  Object.entries(COURSES).forEach(([subj,courses])=>{
+    courses.forEach((c,i)=>{
+      const done=completedLessons.includes(c.id);
+      const locked=i>0&&!completedLessons.includes(courses[i-1].id);
+      if(!done&&!locked)recLessons.push({subj,c});
+    });
+  });
+  const toShow=recLessons.slice(0,3);
+  const subjMap={chinese:'ch',math:'ma',english:'en',science:'sc',social:'so',pe:'pe'};
+  rec.innerHTML=toShow.length?toShow.map(({subj,c})=>`
+    <div class="course-item" onclick="showSection('${subj}');setTimeout(()=>openLesson('${subj}','${c.id}','${subjMap[subj]}-list','${subjMap[subj]}-lesson'),100)">
+      <div class="ci-icon">${c.icon}</div>
+      <div class="ci-info"><h4>${c.title}</h4><p>${c.desc}</p></div>
+      <div class="ci-badge badge-new">▶ 開始</div>
+    </div>`).join(''):'<p style="color:#888;font-size:14px">🎉 所有課程都完成了！</p>';
+
+  // Progress per subject
+  const prog=document.getElementById('home-progress');
+  const subjNames={chinese:'📖 國語',math:'🔢 數學',english:'🌍 英文',science:'🌱 自然',social:'🗺 社會',pe:'⚽ 體育'};
+  prog.innerHTML=Object.entries(COURSES).map(([subj,courses])=>{
+    const done=courses.filter(c=>completedLessons.includes(c.id)).length;
+    const pct=Math.round(done/courses.length*100);
+    return `<div class="subj-prog">
+      <div class="sp-header"><span>${subjNames[subj]}</span><span>${done}/${courses.length} 課（${pct}%）</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+// PARENT DASHBOARD
+// ══════════════════════════════════════════
+function renderDashboard(){
+  document.getElementById('dash-summary').innerHTML=`
+    <div class="dash-card"><div class="d-num">${stars}</div><div class="d-lbl">⭐ 總星星數</div></div>
+    <div class="dash-card"><div class="d-num">${completedLessons.length}</div><div class="d-lbl">✅ 完成課程</div></div>
+    <div class="dash-card"><div class="d-num">${Object.values(COURSES).reduce((a,c)=>a+c.length,0)}</div><div class="d-lbl">📚 總課程數</div></div>
+    <div class="dash-card"><div class="d-num">${streak}</div><div class="d-lbl">🔥 連續天數</div></div>
+  `;
+
+  const subjNames={chinese:'📖 國語',math:'🔢 數學',english:'🌍 英文',science:'🌱 自然',social:'🗺 社會',pe:'⚽ 體育'};
+  document.getElementById('dash-subjects').innerHTML=Object.entries(COURSES).map(([subj,courses])=>{
+    const done=courses.filter(c=>completedLessons.includes(c.id)).length;
+    const pct=Math.round(done/courses.length*100);
+    return `<div class="subj-prog">
+      <div class="sp-header"><span style="font-size:14px">${subjNames[subj]}</span><span style="font-size:13px;color:#888">${done}/${courses.length}（${pct}%）</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+
+  const actEl=document.getElementById('dash-activity');
+  if(activityLog.length){
+    actEl.innerHTML=activityLog.slice(0,10).map(a=>`<li><span class="activity-dot"></span>${a.time} — ${a.subject||a.lessonId}</li>`).join('');
+  }
+
+  const totalCourses=Object.values(COURSES).reduce((a,c)=>a+c.length,0);
+  const pct=Math.round(completedLessons.length/totalCourses*100);
+  let tips='';
+  if(pct<20)tips='孩子剛開始學習，建議每天完成1-2堂課，養成習慣最重要！';
+  else if(pct<50)tips='學習進度不錯！建議重點加強較弱的科目，並多複習已學內容。';
+  else if(pct<80)tips='表現優秀！可以鼓勵孩子挑戰更難的題目，並開始複習測驗。';
+  else tips='🎉 幾乎完成所有課程！可以複習錯誤較多的科目，鞏固學習成果。';
+  document.getElementById('dash-tips').textContent=tips;
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+function initAll(){
+  // Render all course lists
+  renderCourseList('chinese','ch-courses','ch-list','ch-lesson');
+  renderCourseList('math','ma-courses','ma-list','ma-lesson');
+  renderCourseList('english','en-courses','en-list','en-lesson');
+  renderCourseList('science','sc-courses','sc-list','sc-lesson');
+  renderCourseList('social','so-courses','so-list','so-lesson');
+  renderCourseList('pe','pe-courses','pe-list','pe-lesson');
+  renderHome();
+  document.getElementById('starCount').textContent=stars;
+  document.getElementById('home-stars').textContent=stars;
+
+  // Streak logic
+  const today=new Date().toDateString();
+  const lastDay=localStorage.getItem('lastDay');
+  if(lastDay!==today){
+    if(lastDay===new Date(Date.now()-86400000).toDateString()){streak++;}
+    else if(lastDay!==null){streak=1;}
+    else{streak=1;}
+    localStorage.setItem('lastDay',today);
+    localStorage.setItem('streak',streak);
+  }
+  document.getElementById('home-streak').textContent=streak;
+}
+
+initAll();
+</script>
+</body>
+</html>
